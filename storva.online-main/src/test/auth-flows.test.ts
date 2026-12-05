@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { AUTH_MESSAGES, classifyAuthError, friendlyAuthError, readCallbackError } from '@/lib/auth-errors';
 import { loginRedirectFor, postAuthRouteFor } from '@/lib/auth-guard';
 import { loginReturnUrl, safeRedirect } from '@/lib/auth-redirect';
-import { isMobileVerified } from '@/lib/mobile-verification';
 
 describe('Google login error messages', () => {
   it('generic Google failure', () => expect(friendlyAuthError(new Error('boom 500 at x.ts:12'), 'oauth')).toBe(AUTH_MESSAGES.googleFailed));
@@ -41,20 +40,11 @@ describe('protected routes and session restoration', () => {
   it('stale session is reported as expired', () => expect(loginRedirectFor({ hadSession: true, user: null, href: '/orders' })).toEqual({ redirect: '/orders', reason: 'session_expired' }));
   it('after logout (no session) protected page redirects', () => expect(loginRedirectFor({ hadSession: false, user: null, href: '/dashboard' })).not.toBeNull());
   it('hostile return path is neutralised', () => expect(loginRedirectFor({ hadSession: false, user: null, href: '//evil.com' })).toEqual({ redirect: '/dashboard' }));
-  it('routes already-signed-in users away from login/signup cleanly on navigation or Back', () => {
+  it('routes already-signed-in users away from login cleanly on navigation or Back', () => {
     expect(postAuthRouteFor({ user: null, redirect: '/orders' })).toBeNull();
-    expect(
-      postAuthRouteFor({ user: { phone: '919876543210', phone_confirmed_at: '2026-01-01T00:00:00Z' }, redirect: '/orders' }),
-    ).toEqual({ to: '/orders' });
-    const unconfirmed = { phone: '', phone_confirmed_at: null };
-    expect(postAuthRouteFor({ user: unconfirmed, rememberedRedirect: '/analytics' })).toEqual(
-      isMobileVerified(unconfirmed)
-        ? { to: '/analytics' }
-        : { to: '/verify-mobile', search: { redirect: '/analytics' } },
-    );
-    expect(
-      postAuthRouteFor({ user: { phone: '919876543210', phone_confirmed_at: '2026-01-01T00:00:00Z' }, redirect: '//evil.com' }),
-    ).toEqual({ to: '/dashboard' });
+    expect(postAuthRouteFor({ user: { id: 'u1' }, redirect: '/orders' })).toEqual({ to: '/orders' });
+    expect(postAuthRouteFor({ user: { id: 'u1' }, rememberedRedirect: '/analytics' })).toEqual({ to: '/analytics' });
+    expect(postAuthRouteFor({ user: { id: 'u1' }, redirect: '//evil.com' })).toEqual({ to: '/dashboard' });
   });
 });
 
