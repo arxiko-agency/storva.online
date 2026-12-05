@@ -1,20 +1,17 @@
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Lock, ShieldCheck, Smartphone, Store } from 'lucide-react';
+import { ArrowRight, Lock, ShieldCheck, Store, Zap } from 'lucide-react';
 import { pageHead } from '@/lib/storva';
 import { postAuthRouteFor } from '@/lib/auth-guard';
 import {
-  forgetRememberedRedirect, isLocalDevHost, loginReturnUrl, markOAuthPending, readAuthError, takeOAuthPending, readRememberedRedirect, rememberRedirect, safeRedirect,
+  forgetRememberedRedirect, loginReturnUrl, markOAuthPending, readAuthError, takeOAuthPending, readRememberedRedirect, rememberRedirect, safeRedirect,
 } from '@/lib/auth-redirect';
 import { supabase } from '@/integrations/supabase/client';
 import { AUTH_MESSAGES, friendlyAuthError } from '@/lib/auth-errors';
-import { isMobileVerified, MOBILE_VERIFICATION_REQUIRED } from '@/lib/mobile-verification';
-import { EMAIL_LOGIN_ENABLED, GOOGLE_MODE, SUPABASE_CONFIGURED } from '@/lib/auth-config';
-import { EmailLogin } from '@/components/email-login';
+import { GOOGLE_MODE, SUPABASE_CONFIGURED } from '@/lib/auth-config';
 import { AuthNotice, AuthShell, Spinner } from '@/components/auth-shell';
 
 type Search = { redirect?: string | undefined; reason?: 'session_expired' | undefined };
-type Mode = 'login' | 'signup' | 'forgot' | 'link';
 
 export const Route = createFileRoute('/login')({
   validateSearch: (s: Record<string, unknown>): Search => ({
@@ -36,7 +33,7 @@ export const Route = createFileRoute('/login')({
       throw redirect({ ...next, replace: true });
     }
   },
-  head: () => pageHead('Welcome to STORVA', 'Securely sign in to your STORVA store with Google. Mobile number verification keeps your account safe.'),
+  head: () => pageHead('Welcome to STORVA', 'Securely sign in to your STORVA store with your Google account.'),
   component: Login,
 });
 
@@ -55,24 +52,17 @@ function Login() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const [notice, setNotice] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
-  const [localHost, setLocalHost] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
   const destination = () => safeRedirect(search.redirect ?? readRememberedRedirect());
   const leaving = useRef(false);
   const oauthBusy = useRef(false);
-  function goToStore(user?: { phone?: string | null; phone_confirmed_at?: string | null } | null) {
+  function goToStore() {
     // getSession() and the SIGNED_IN event can both fire for the same sign-in; navigate only once.
     if (leaving.current) return;
     leaving.current = true;
     const to = destination();
     forgetRememberedRedirect();
-    // Mobile verification is mandatory: a signed-in account without a confirmed number goes to the OTP page first.
-    // (The dashboard and every server function enforce the same rule, so this is only the short path.)
-    if (user && !isMobileVerified(user)) {
-      void navigate({ to: '/verify-mobile', search: { redirect: to }, replace: true });
-      return;
-    }
     void navigate({ to, replace: true });
   }
 
@@ -81,7 +71,7 @@ function Login() {
   async function continueIfSessionValid(isActive: () => boolean) {
     const { data, error } = await supabase.auth.getUser();
     if (!isActive()) return;
-    if (data.user) { goToStore(data.user); return; }
+    if (data.user) { goToStore(); return; }
     const status = (error as { status?: number } | null)?.status;
     if (status === 401 || status === 403 || error?.name === 'AuthSessionMissingError') {
       await supabase.auth.signOut({ scope: 'local' }); // drop the dead session so the button works
@@ -93,7 +83,6 @@ function Login() {
   useEffect(() => {
     let active = true;
     const isActive = () => active;
-    setLocalHost(isLocalDevHost(window.location.hostname));
     takeOAuthPending(); // we are on /login: the marker has done its job
     if (search.redirect) rememberRedirect(safeRedirect(search.redirect));
     // Returning from a cancelled Google sign-in, or a session the server rejected: explain, then tidy the address bar.
@@ -146,7 +135,7 @@ function Login() {
         return;
       }
       // Google sign-in is only available through your own Supabase project (VITE_GOOGLE_OAUTH_MODE=supabase).
-      setNotice({ tone: 'info', text: 'Google sign-in is not enabled. Use email and password instead.' });
+      setNotice({ tone: 'error', text: 'Google sign-in is not enabled for this site yet. Please contact support.' });
       return;
     } catch (err) {
       setNotice({ tone: 'error', text: friendlyAuthError(err, 'oauth') });
@@ -158,20 +147,17 @@ function Login() {
     }
   }
 
-  const STEPS = [
-    { icon: Lock, label: 'Sign in' },
-    { icon: Smartphone, label: 'Verify your mobile' },
-    { icon: Store, label: 'Open your store' },
-  ] as const;
-
   return (
     <AuthShell>
       <div className="text-center sm:text-left">
-        <h1 className="font-serif text-[34px] leading-[1.08] tracking-tight text-[#051F20] font-normal sm:text-[38px]">
+        <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#163832] text-[#DAF1DE] shadow-[0_10px_24px_-12px_rgba(5,31,32,0.7)] sm:mx-0">
+          <Store className="h-[22px] w-[22px]" aria-hidden="true" />
+        </span>
+        <h1 className="mt-5 font-serif text-[34px] leading-[1.08] tracking-tight text-[#051F20] font-normal sm:text-[38px]">
           Welcome to <span className="italic text-[#163832]">STORVA</span>
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#235347]">
-          Securely access your store. Sign in with your Google account to manage products, orders and customers.
+          Sign in with your Google account to manage your products, orders and customers.
         </p>
       </div>
 
@@ -197,49 +183,23 @@ function Login() {
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#163832]" aria-hidden="true" />
           <span>Secure sign-in. We never see your Google password.</span>
         </p>
-
         </>}
 
-        {localHost && GOOGLE_MODE !== 'supabase' && GOOGLE_MODE !== 'off' && (
-          <p className="mt-3 text-center text-[12px] leading-relaxed text-[#235347]/80">
-            Google sign-in works on your hosted preview or published site, not on localhost.
-          </p>
+        {GOOGLE_MODE === 'off' && (
+          <AuthNotice tone="error">Google sign-in is turned off for this site.</AuthNotice>
         )}
 
         {notice && <div className="mt-4"><AuthNotice tone={notice.tone}>{notice.text}</AuthNotice></div>}
-        {EMAIL_LOGIN_ENABLED && <EmailLogin />}
       </div>
 
-      <div className="auth-divider" role="separator" aria-hidden="true">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#235347]/65">Account security</span>
-      </div>
-
-      {/* Mobile verification is required: say so clearly before the person signs in */}
-      {MOBILE_VERIFICATION_REQUIRED && <section aria-labelledby="mv-title" className="mt-5 rounded-2xl border border-[#8EB69B]/40 bg-[#DAF1DE]/55 p-4 sm:p-5">
-        <div className="flex items-start gap-3.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#163832] shadow-[0_1px_2px_rgba(5,31,32,0.08)] ring-1 ring-[#163832]/10">
-            <Smartphone className="h-[18px] w-[18px]" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 id="mv-title" className="text-sm font-semibold text-[#051F20]">Mobile number verification is required</h2>
-            <p className="mt-1 text-[13px] leading-relaxed text-[#235347]">
-              To keep your store and customer data safe, you’ll confirm your mobile number with a one-time code right after signing in.
-            </p>
-          </div>
-        </div>
-
-        <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="How sign-in works">
-          {STEPS.map(({ icon: Icon, label }, i) => (
-            <li key={label} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/85 px-1.5 py-2.5 text-center ring-1 ring-[#163832]/10">
-              <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#163832] text-white">
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[9px] font-bold text-[#163832] ring-1 ring-[#163832]/20">{i + 1}</span>
-              </span>
-              <span className="text-[11px] font-medium leading-tight text-[#0B2B26]">{label}</span>
-            </li>
-          ))}
-        </ol>
-      </section>}
+      <ul className="mt-8 grid grid-cols-2 gap-2.5" aria-label="Why sign in with Google">
+        {[{ icon: Lock, label: 'No password to remember' }, { icon: Zap, label: 'One tap to your store' }].map(({ icon: Icon, label }) => (
+          <li key={label} className="flex items-center gap-2.5 rounded-xl bg-[#DAF1DE]/55 px-3 py-2.5 text-[12px] font-medium leading-tight text-[#0B2B26] ring-1 ring-[#163832]/10">
+            <Icon className="h-4 w-4 shrink-0 text-[#163832]" aria-hidden="true" />
+            <span className="min-w-0">{label}</span>
+          </li>
+        ))}
+      </ul>
 
       <p className="mt-6 text-center text-[12px] leading-relaxed text-[#235347]/80">
         By continuing, you agree to our{' '}
