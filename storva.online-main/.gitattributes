@@ -1,0 +1,13 @@
+# Safe source exports: never include actual environment files in git archive.
+.env* export-ignore
+.env.example -export-ignore
+**/.env.example -export-ignore
+.git/** export-ignore
+.jj/** export-ignore
+node_modules/** export-ignore
+**/node_modules/** export-ignore
+dist/** export-ignore
+dist-ssr/** export-ignore
+.output/** export-ignore
+.tanstack/** export-ignore
+*.tsbuildinfo export-ignore

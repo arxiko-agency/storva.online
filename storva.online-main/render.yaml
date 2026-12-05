@@ -1,0 +1,34 @@
+# Render Blueprint (Node web service). Dashboard values marked sync:false must be entered by you.
+services:
+  - type: web
+    name: storva
+    runtime: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/public/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_EMAIL_LOGIN
+        value: "true"
+      - key: VITE_GOOGLE_OAUTH_MODE
+        value: "off"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: LOVABLE_CRON_SECRET
+        generateValue: true

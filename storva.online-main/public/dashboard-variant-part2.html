@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STORVA Dashboard</title>
+<style>
+/* Brand tokens: set --brand to your original STORVA colour if it differs */
+:root{--brand:#10a35a;--brand-d:#0b7a43;--mint:#e9f7ef;--mint2:#d6f0e1;--bg:#f6f8f7;--card:#fff;--ink:#0f1a14;--mut:#6f7c75;--line:#e4eae6;--r:#dc2626;--rs:#fdecec;--prev:#c5cdc8;--sh:0 1px 2px rgba(15,26,20,.04),0 4px 14px rgba(15,26,20,.04)}
+@media(prefers-color-scheme:dark){:root{--brand:#34d27b;--brand-d:#34d27b;--mint:#12281c;--mint2:#1a3a28;--bg:#0c1210;--card:#141b18;--ink:#eef3f0;--mut:#8b9992;--line:#233029;--rs:#3a1717;--r:#f87171;--prev:#46524b;--sh:none}}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+/* Header */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:18px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;flex:none}
+.logo img{height:26px;width:auto;max-width:120px;display:block} /* compact logo, artwork untouched */
+.logo .fb{display:none;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;place-items:center}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs a{padding:7px 14px;border-radius:99px;font-size:13px;color:var(--mut);white-space:nowrap}
+.tabs a.on{background:var(--ink);color:var(--card);font-weight:600}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;width:220px;color:var(--mut);font-size:13px;background:var(--card)}
+.srch input{border:0;outline:0;background:none;font:inherit;color:var(--ink);width:100%}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative;cursor:pointer;color:var(--ink);flex:none}
+.ib i{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--r);border:2px solid var(--card)}
+.pf{display:flex;align-items:center;gap:8px;flex:none}
+.av{width:32px;height:32px;border-radius:50%;background:var(--mint2);color:var(--brand-d);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pf small{display:block;color:var(--mut);font-size:11px;line-height:1.1}
+.pf b{font-size:13px;line-height:1.2}
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr auto;gap:20px;align-items:center;padding:26px 0 18px}
+.hero .k{font-size:11px;color:var(--mut)}
+.hero h1{font-size:38px;line-height:1.05;letter-spacing:-1.2px;margin:6px 0 8px}
+.hero h1 span{color:var(--brand)}
+.hero p{color:var(--mut);font-size:13px;max-width:360px}
+.float{position:relative;height:120px}
+.fc{position:absolute;background:linear-gradient(160deg,var(--mint),var(--card));border:1px solid var(--mint2);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);width:62%}
+.fc.a{left:0;top:0;z-index:3}.fc.b{left:30%;top:14px;z-index:2;opacity:.9;width:58%}.fc.c{left:52%;top:30px;z-index:1;opacity:.75;width:48%}
+.fc small{color:var(--mut);font-size:11px}.fc b{display:block;font-size:15px;margin:2px 0}
+.fc em{font-style:normal;color:var(--brand-d);font-size:12px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+select,.btn{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+/* Grid */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.row{display:grid;gap:14px;margin-bottom:14px}
+.r4{grid-template-columns:repeat(4,1fr)}
+.main{grid-template-columns:1fr 330px;align-items:stretch}
+.kpi{padding:14px 16px;min-height:132px}
+.kh{display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:12px}
+.kh span{display:flex;align-items:center;gap:8px}
+.ic{width:26px;height:26px;border-radius:8px;background:var(--mint);color:var(--brand-d);display:grid;place-items:center;font-size:13px}
+.kpi b{display:block;font-size:26px;letter-spacing:-.6px;margin:8px 0 0}
+.bd{font-size:11px;font-weight:600;color:var(--brand-d)}.bd.dn{color:var(--r)}
+.kpi svg{width:100%;height:34px;margin-top:4px}
+.kpi.gauge{display:flex;flex-direction:column}
+.gw{display:flex;align-items:center;gap:12px;margin-top:6px}
+.gw svg{width:84px;height:auto;flex:none}
+.lg{font-size:11px;color:var(--mut);line-height:1.8}
+.lg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+/* Analytics (Green Seels style) */
+.an{padding:18px 18px 10px;min-width:0}
+.ah{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.ah .t{color:var(--mut);font-size:12px}.ah .v{font-size:28px;font-weight:700;letter-spacing:-.6px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;font:inherit;font-size:12px;padding:5px 12px;border-radius:8px;color:var(--mut);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--sh)}
+.leg{display:flex;gap:14px;color:var(--mut);font-size:12px;margin-top:6px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#chart{position:relative;margin-top:6px}#chart svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.1);display:none;white-space:nowrap;z-index:2;top:8px}
+.tip b{display:block;margin-bottom:2px}
+.side{display:flex;flex-direction:column;gap:14px}
+.sm{padding:4px 16px}
+.sm div{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sm div:last-child{border:0}
+.sm small{display:block;color:var(--mut);font-size:11px}.sm b{font-size:17px}.sm .x{margin-left:auto;text-align:right}
+.hl{background:var(--mint);margin:0 -10px;padding:13px 10px!important;border-radius:12px;border:0!important}
+/* AI + activity */
+.ai{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.ai h3,.pn h3{font-size:14px;display:flex;align-items:center;gap:8px}
+.msg{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:12.5px;align-self:flex-end;max-width:90%}
+.bot{display:flex;gap:10px;font-size:12.5px}.bot .ic{flex:none;background:var(--brand);color:#fff}
+.bot ol{margin:6px 0 0 16px;display:grid;gap:5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.ask{display:flex;gap:8px;margin-top:auto}.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);min-width:0}
+.ask button{width:38px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}
+.pn{padding:16px}
+.pw{display:flex;align-items:center;gap:16px;margin-top:10px}
+.pw svg{width:96px;flex:none}
+.act{list-style:none;padding:0;margin-top:8px}
+.act li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.act li:last-child{border:0}.act small{margin-left:auto;color:var(--mut);white-space:nowrap}
+.st{width:8px;height:8px;border-radius:50%;flex:none}
+.r3{grid-template-columns:1fr 1.3fr 1fr}
+/* Table */
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px;cursor:pointer;white-space:nowrap;user-select:none}
+tr:last-child td{border:0}.pnm{display:flex;align-items:center;gap:12px}
+.th{width:38px;height:38px;border-radius:10px;background:var(--mint);color:var(--brand-d);display:grid;place-items:center;font-weight:700}
+td small{display:block;color:var(--mut)}.tb{padding:16px 16px 4px;font-weight:600}
+footer{height:40px}
+/* Responsive */
+@media(max-width:1100px){.r4{grid-template-columns:1fr 1fr}.main,.r3{grid-template-columns:1fr}.hero{grid-template-columns:1fr 1fr}.ctl{grid-column:1/-1}}
+@media(max-width:720px){.wrap{padding:0 14px}.hd{gap:10px}.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px;justify-content:space-around;z-index:10}.tabs a{padding:7px 10px}.srch,.pf div{display:none}
+.hero{grid-template-columns:1fr;padding-top:18px}.hero h1{font-size:30px}.float{height:112px}.fc{width:78%}.fc.b{left:12%}.fc.c{left:22%;width:70%}
+.r4{gap:10px}.kpi b{font-size:21px}.main{padding-bottom:0}footer{height:70px}.logo{flex:1}}
+@media(prefers-reduced-motion:no-preference){.kpi,.card{transition:box-shadow .2s}.card:hover{box-shadow:0 6px 24px rgba(15,26,20,.08)}}
+</style></head><body>
+<header><div class="wrap hd">
+ <a class="logo" href="#" aria-label="STORVA home">
+  <!-- Put your ORIGINAL logo file at assets/storva-logo.png (or .svg). Fallback shows only if missing. -->
+  <img src="assets/storva-logo.png" alt="STORVA" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';this.nextElementSibling.nextElementSibling.style.display='inline'">
+  <span class="fb">S</span><span style="display:none">STORVA</span></a>
+ <nav class="tabs" aria-label="Main"><a class="on" href="#">Dashboard</a><a href="#">Orders</a><a href="#">Products</a><a href="#">Analytics</a><a href="#">Customers</a></nav>
+ <label class="srch">⌕<input placeholder="Search orders, products…" aria-label="Search"></label>
+ <button class="ib" aria-label="Notifications">🔔<i></i></button>
+ <div class="pf"><div class="av">S</div><div><b>My Store</b><small>Owner</small></div></div>
+</div></header>
+<main class="wrap">
+<section class="hero"><div><div class="k">Smarter selling. Better decisions.</div><h1>Your store,<br><span>at a glance.</span></h1><p>Track orders, sales and catalog performance in real time.</p></div>
+ <div class="float" aria-label="Insights"><div class="fc a"><small>✦ Insight</small><b>Orders grew 18% this month</b><em>Keep up the momentum</em></div><div class="fc b"><small>Stock</small><b>5 items low</b></div><div class="fc c"><small>Catalog</small><b>3 new leads</b></div></div>
+ <div class="ctl"><select aria-label="Period" id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select><select aria-label="Channel"><option>All channels</option><option>WhatsApp</option><option>Storefront</option></select></div></section>
+
+<section class="row r4" id="kpis"></section>
+
+<section class="row main">
+ <div class="card an"><div class="ah"><div><div class="t" id="mt">Orders &amp; sales</div><div class="v" id="tot"></div><div class="leg"><span><i style="background:var(--brand)"></i>This period</span><span><i style="background:var(--prev)"></i>Previous period</span></div></div>
+ <div class="seg" role="tablist"><button class="on" data-m="sales">Sales</button><button data-m="orders">Orders</button></div></div>
+ <div id="chart"></div></div>
+ <div class="side"><div class="card sm" id="sum"></div>
+ <div class="card ai"><h3><span class="ic">✦</span>AI assistant</h3>
+  <div class="msg">Which products should I restock?</div>
+  <div class="bot"><span class="ic">✦</span><div>Three products need attention:<ol><li>Denim Jacket – 8 left, selling fast</li><li>Leather Wallet – 15 left</li><li>Promote Steel Bottle, high conversion</li></ol></div></div>
+  <div class="chips"><button>Orders</button><button>Sales report</button><button>Low stock</button></div>
+  <div class="ask"><input placeholder="Ask about your store…" aria-label="Ask AI"><button aria-label="Send">➤</button></div></div></div>
+</section>
+
+<section class="row r3">
+ <div class="card pn"><h3>Catalog sync</h3><div class="pw"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--mint2)" stroke-width="12"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--brand)" stroke-width="12" stroke-linecap="round" stroke-dasharray="181 251" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">72%</text></svg>
+  <div class="lg"><i style="background:var(--brand)"></i>Live 72%<br><i style="background:var(--mint2)"></i>Draft 18%<br><i style="background:var(--prev)"></i>Hidden 10%</div></div></div>
+ <div class="card pn"><h3>Recent activity</h3><ul class="act" id="act"></ul></div>
+ <div class="card pn"><h3>To do</h3><ul class="act"><li>✔ Confirm 3 pending orders<small>Today</small></li><li>☐ Restock Denim Jacket<small>Tomorrow</small></li><li>☐ Share catalog on WhatsApp<small>Fri</small></li></ul></div>
+</section>
+
+<section class="card tbl row" style="display:block"><div class="tb">Product performance</div><table><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table></section>
+<footer></footer></main>
+<script>
+// SAMPLE DATA — replace with tenant-scoped API data
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN'),rnd=s=>{let x=Math.sin(s)*1e4;return x-Math.floor(x)};
+const series=(n,seed,b)=>Array.from({length:n},(_,i)=>b*(.7+.6*rnd(seed+i)+.2*Math.sin(i/5)));
+const P=[{n:'Cotton Kurti',c:'Women',sold:128,pend:6,done:122,conv:4.8,stock:42,price:899},{n:'Leather Wallet',c:'Accessories',sold:96,pend:9,done:87,conv:3.9,stock:15,price:549},{n:'Running Shoes',c:'Footwear',sold:74,pend:4,done:70,conv:3.1,stock:60,price:1799},{n:'Steel Bottle',c:'Home',sold:58,pend:2,done:56,conv:5.2,stock:210,price:349},{n:'Denim Jacket',c:'Men',sold:31,pend:5,done:26,conv:1.9,stock:8,price:2299}];
+const spark=(s,seed)=>{const a=series(14,seed,10),m=Math.max(...a),n=Math.min(...a),p=a.map((v,i)=>(i*100/13).toFixed(1)+','+(32-(v-n)/(m-n)*28).toFixed(1));return `<svg viewBox="0 0 100 34" preserveAspectRatio="none"><path d="M${p.join(' L')} L100,34 L0,34Z" fill="var(--mint)"/><path d="M${p.join(' L')}" fill="none" stroke="var(--brand)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`};
+const K=[['↗','Revenue','₹1,84,250','+18.6%',0],['▤','Orders','124','+9.4%',1],['☺','Customers','86','+12.4%',2]];
+kpis.innerHTML=K.map(([i,l,v,d,s])=>`<div class="card kpi"><div class="kh"><span><b class="ic" style="font-size:13px;margin:0">${i}</b>${l}</span><span class="bd">${d}</span></div><b>${v}</b>${spark(0,s+5)}</div>`).join('')+
+`<div class="card kpi gauge"><div class="kh"><span><b class="ic" style="font-size:13px;margin:0">◔</b>Order status</span></div><div class="gw"><svg viewBox="0 0 100 60"><path d="M10 52A40 40 0 0 1 90 52" fill="none" stroke="var(--mint2)" stroke-width="11" stroke-linecap="round"/><path d="M10 52A40 40 0 0 1 90 52" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="98 126"/><text x="50" y="50" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">78%</text></svg><div class="lg"><i style="background:var(--brand)"></i>Delivered 78%<br><i style="background:var(--mint2)"></i>Pending 16%<br><i style="background:var(--r)"></i>Cancelled 6%</div></div></div>`;
+sum.innerHTML=[['Total sales',fmt(285640),'+16.2%'],['Avg. order value',fmt(1486),'+6.2%'],['Conversion','4.1%','+0.8%']].map(([l,v,d],i)=>`<div class="${i==2?'hl':''}"><span class="ic">${['↗','◫','✓'][i]}</span><span><small>${l}</small><b>${v}</b></span><span class="x"><small>vs last period</small><span class="bd">${d}</span></span></div>`).join('');
+act.innerHTML=[['var(--brand)','New order #1042','2m'],['var(--brand)','Payment received','18m'],['#f59e0b','Low stock: Denim Jacket','1h'],['var(--brand)','Catalog synced','3h']].map(([c,t,a])=>`<li><i class="st" style="background:${c}"></i>${t}<small>${a}</small></li>`).join('');
+let mode='sales';const W=900,H=330,M={l:46,r:14,t:14,b:28};
+function draw(){const n=+range.value,k=mode=='sales'?6000:4,cur=series(n,3,k),prv=series(n,41,k*.85);if(mode=='orders'){[cur,prv].forEach(a=>a.forEach((v,i)=>a[i]=Math.round(v)))}
+ tot.textContent=mode=='sales'?fmt(cur.reduce((a,b)=>a+b,0)):cur.reduce((a,b)=>a+b,0)+' orders';
+ const st=mode=='sales'?2000:2,mx=Math.ceil(Math.max(...cur,...prv)/st)*st,X=i=>M.l+i*(W-M.l-M.r)/(n-1),Y=v=>M.t+(1-v/mx)*(H-M.t-M.b),pt=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ let g='';for(let q=0;q<=4;q++){const v=mx*q/4;g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="4 5"/><text x="${M.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${v>=1000?v/1000+'k':v}</text>`}
+ const dl=i=>{const d=new Date(2026,11,1);d.setDate(d.getDate()-(n-1-i));return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})};
+ let x='';[0,.25,.5,.75,1].forEach(f=>{const i=Math.round(f*(n-1));x+=`<text x="${X(i)}" y="${H-7}" text-anchor="middle" font-size="11" fill="var(--mut)">${dl(i)}</text>`});
+ chart.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode} chart">${g}${x}<path d="${pt(prv)}" fill="none" stroke="var(--prev)" stroke-width="2"/><path d="${pt(cur)} L${X(n-1)},${Y(0)} L${X(0)},${Y(0)}Z" fill="var(--brand)" fill-opacity=".06"/><path d="${pt(cur)}" fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linejoin="round"/><line id="vl" y1="${M.t}" y2="${H-M.b}" stroke="var(--brand)" stroke-opacity=".3" visibility="hidden"/><circle id="dot" r="5" fill="var(--brand)" stroke="var(--card)" stroke-width="2" visibility="hidden"/></svg><div class="tip" id="tip"></div>`;
+ const s=chart.querySelector('svg'),tp=document.getElementById('tip'),f=v=>mode=='sales'?fmt(v):v+' orders';
+ const mv=e=>{const r=s.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W,i=Math.max(0,Math.min(n-1,Math.round((px-M.l)/((W-M.l-M.r)/(n-1)))));
+  vl.setAttribute('x1',X(i));vl.setAttribute('x2',X(i));dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(cur[i]));vl.setAttribute('visibility','visible');dot.setAttribute('visibility','visible');
+  tp.innerHTML=`<b>${dl(i)}</b><span style="color:var(--brand)">●</span> ${f(cur[i])}<br><span style="color:var(--mut)">● ${f(prv[i])}</span>`;tp.style.display='block';tp.style.left=Math.min(X(i)/W*r.width+12,r.width-tp.offsetWidth)+'px'};
+ s.onmousemove=mv;s.ontouchmove=mv;s.onmouseleave=()=>{tp.style.display='none';vl.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden')}}
+range.onchange=draw;document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;draw()});draw();
+const C=[['Product','n'],['Sold','sold'],['Orders','done'],['Conversion','conv'],['Stock','stock'],['Price','price']];let sk='sold',dr=-1;
+function tbl(){hd.innerHTML=C.map(([l,k])=>`<th tabindex="0" data-k="${k}" aria-sort="${k==sk?(dr>0?'ascending':'descending'):'none'}">${l} ${k==sk?(dr>0?'↑':'↓'):'↕'}</th>`).join('');
+ bd.innerHTML=[...P].sort((a,b)=>(a[sk]>b[sk]?1:-1)*dr).map(p=>`<tr><td><div class="pnm"><div class="th">${p.n[0]}</div><div>${p.n}<small>${p.c}</small></div></div></td><td>${p.sold}</td><td>${p.pend} pending<small>${p.done} completed</small></td><td>${p.conv}%</td><td ${p.stock<20?'style="color:var(--r)"':''}>${p.stock} items</td><td>${fmt(p.price)}</td></tr>`).join('');
+ hd.querySelectorAll('th').forEach(t=>{const f=()=>{const k=t.dataset.k;dr=sk==k?-dr:-1;sk=k;tbl()};t.onclick=f;t.onkeydown=e=>{if(e.key=='Enter')f()}})}tbl();
+</script></body></html>

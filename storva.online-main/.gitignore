@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+.output
+.vinxi
+.tanstack/**
+.nitro
+*.local
+
+# Wrangler / Cloudflare
+.wrangler/
+.dev.vars
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local environment overrides (never commit real credentials).
+.env.*
+!.env.example
+
+# ---- Added by merge: secrets, build output and cache (never commit) ----
+.env
+.env.local
+.env.*.local
+build
+out
+.next
+.vercel
+.turbo
+.cache
+coverage
+*.tsbuildinfo
+Thumbs.db
+.dev.vars

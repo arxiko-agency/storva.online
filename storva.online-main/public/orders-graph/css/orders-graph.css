@@ -1,0 +1,98 @@
+body { margin: 0; background: #f2f6f3; }
+.gs-page { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
+
+.gs-card {
+  --ink: #12261b; --soft: #55655b; --green: #0b8a4a; --grey: #6f7a85;
+  --line: #e3eae5; --surface: #ffffff;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+  padding: 24px; box-shadow: 0 8px 30px rgba(18, 60, 36, .07);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.gs-card *, .gs-card *::before { box-sizing: border-box; }
+.gs-card [hidden] { display: none !important; }
+.gs-card h2 { margin: 2px 0; font-size: 22px; letter-spacing: -.01em; }
+.gs-card p { margin: 0; }
+.gs-brand { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.gs-range, .gs-note, .gs-toolbar p { color: var(--soft); font-size: 13px; }
+.gs-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; }
+
+.gs-card button {
+  font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 10px; min-height: 40px; padding: 6px 14px;
+}
+.gs-card button:focus-visible, .gs-card input:focus-visible, .gs-card svg:focus-visible { outline: 3px solid #7fcfa3; outline-offset: 2px; }
+.gs-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.gs-filters button[aria-pressed="true"], .gs-custom button, .gs-message button { background: #0b6e3c; border-color: #0b6e3c; color: #fff; }
+.gs-custom { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; }
+.gs-custom input { font: inherit; min-height: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; }
+.gs-form-error { width: 100%; text-align: right; color: #a52020; font-size: 13px; }
+
+.gs-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 8px; }
+.gs-total { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.gs-total .gs-key { display: block; width: 28px; height: 4px; border-radius: 2px; margin-bottom: 8px; background: var(--green); }
+.gs-total.revenue .gs-key { background: var(--grey); }
+.gs-total p { color: var(--soft); font-size: 13px; }
+.gs-total strong { display: block; font-size: 30px; line-height: 1.25; overflow-wrap: anywhere; }
+.gs-total small { color: var(--soft); font-size: 12px; }
+
+.gs-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 12px 0; }
+.gs-card button.gs-link { color: #0b6e3c; white-space: nowrap; }
+.gs-empty { background: #f4f8f5; border: 1px dashed #b9cdbf; border-radius: 12px; padding: 16px; text-align: center; margin-top: 8px; }
+.gs-empty strong, .gs-empty span { display: block; }
+.gs-empty span { color: var(--soft); font-size: 13px; }
+
+.gs-message { min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; margin-top: 20px; border: 1px dashed var(--line); border-radius: 14px; padding: 24px; }
+.gs-message h3 { margin: 0; font-size: 18px; }
+.gs-message p { color: var(--soft); max-width: 46ch; }
+.gs-message.gs-error { background: #fff6f5; border-color: #e7b4ae; }
+
+.gs-plot { position: relative; }
+.gs-chart svg { display: block; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.gs-grid { stroke: #e8eeea; stroke-width: 1; }
+.gs-base { stroke: #c5d0c9; stroke-width: 1; }
+.gs-tick { fill: #5b6a60; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.gs-date.future { fill: #9aa59e; }
+.gs-panel { fill: var(--ink); font-size: 13px; font-weight: 650; }
+.gs-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.75; }
+.gs-line.orders, .gs-legend.orders { stroke: var(--green); }
+.gs-line.revenue, .gs-legend.revenue { stroke: var(--grey); }
+.gs-legend { stroke-width: 4; stroke-linecap: round; }
+.gs-area { fill: url(#gs-fill); }
+.gs-stop-a { stop-color: #0b8a4a; stop-opacity: .16; }
+.gs-stop-b { stop-color: #0b8a4a; stop-opacity: 0; }
+.gs-dot { stroke: #fff; stroke-width: 2; }
+.gs-dot.orders, .gs-selected.orders { fill: var(--green); }
+.gs-dot.revenue, .gs-selected.revenue { fill: var(--grey); }
+.gs-dot.partial { fill: #fff; stroke-width: 2.5; }
+.gs-dot.partial.orders { stroke: var(--green); }
+.gs-dot.partial.revenue { stroke: var(--grey); }
+.gs-selected { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 1px 4px rgba(0,0,0,.35)); }
+.gs-cross { stroke: #8fa396; stroke-width: 1; stroke-dasharray: 4 4; }
+.gs-hit { fill: transparent; cursor: crosshair; }
+
+.gs-detail { position: absolute; z-index: 2; width: 280px; background: #fff; border: 1px solid #cfdcd3; border-radius: 12px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(18, 60, 36, .16); pointer-events: none; }
+.gs-detail.docked { position: static; width: auto; margin-top: 10px; }
+.gs-when { font-weight: 700; }
+.gs-part { color: var(--soft); font-size: 12px; }
+.gs-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.gs-row span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--green); }
+.gs-row.revenue span::before { background: var(--grey); }
+.gs-compare { border-top: 1px solid var(--line); margin-top: 10px !important; padding-top: 8px; font-size: 12.5px; color: var(--soft); }
+
+.gs-table { overflow-x: auto; }
+.gs-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gs-table th, .gs-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.gs-table th:first-child { text-align: left; font-weight: 500; }
+
+@media (max-width: 620px) {
+  .gs-page { padding: 12px 8px; }
+  .gs-card { padding: 16px 12px; }
+  .gs-filters { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .gs-filters button { padding: 6px 4px; font-size: 13px; }
+  .gs-filters button[data-preset="custom"] { grid-column: 1 / -1; }
+  .gs-custom { justify-content: flex-start; }
+  .gs-custom label { width: 40px; }
+  .gs-custom input { width: calc(100% - 56px); }
+  .gs-totals { grid-template-columns: 1fr; }
+}
+.gs-card svg:focus:not(:focus-visible) { outline: none; }

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STORVA Overview</title>
+<style>
+:root{--brand:#10a35a;--brand-d:#0b7a43;--mint:#e9f7ef;--mint2:#d6f0e1;--bg:#f6f8f7;--card:#fff;--ink:#0f1a14;--mut:#6f7c75;--line:#e4eae6;--r:#dc2626;--am:#d97706;--prev:#c5cdc8;--sh:0 1px 2px rgba(15,26,20,.04),0 4px 14px rgba(15,26,20,.04)}
+@media(prefers-color-scheme:dark){:root{--brand:#34d27b;--brand-d:#34d27b;--mint:#12281c;--mint2:#1a3a28;--bg:#0c1210;--card:#141b18;--ink:#eef3f0;--mut:#8b9992;--line:#233029;--r:#f87171;--am:#fbbf24;--prev:#46524b;--sh:none}}
+*{box-sizing:border-box;margin:0}body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;flex:none}.logo img{height:26px;width:auto;max-width:120px}
+.logo .fb{display:none;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;place-items:center}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.tabs a{padding:7px 14px;border-radius:99px;font-size:13px;color:var(--mut);white-space:nowrap}.tabs a.on{background:var(--ink);color:var(--card);font-weight:600}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;position:relative;cursor:pointer;color:var(--ink);flex:none;font:inherit}
+.ib i{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;border-radius:9px;background:var(--r);color:#fff;font-size:10px;font-style:normal;display:none;place-items:center;padding:0 4px}
+.pfw{position:relative;flex:none}.pf{display:flex;align-items:center;gap:8px;cursor:pointer;border:0;background:none;color:var(--ink);font:inherit}
+.av{width:32px;height:32px;border-radius:50%;background:var(--mint2);color:var(--brand-d);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pf small{display:block;color:var(--mut);font-size:11px;line-height:1.1;text-align:left}.pf b{font-size:13px;line-height:1.2;display:block;text-align:left}
+.menu{position:absolute;right:0;top:42px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.12);min-width:180px;padding:6px;display:none}.menu.open{display:block}.menu a{display:block;padding:9px 12px;border-radius:8px;font-size:13px}.menu a:hover{background:var(--mint)}
+.hero{display:grid;grid-template-columns:1fr 1.1fr auto;gap:20px;align-items:center;padding:24px 0 16px}
+.hero .k{font-size:12px;color:var(--mut)}.hero h1{font-size:32px;line-height:1.1;letter-spacing:-1px;margin:4px 0}.hero p{color:var(--mut);font-size:13px}
+.float{position:relative;min-height:112px}
+.fc{position:absolute;background:linear-gradient(160deg,var(--mint),var(--card));border:1px solid var(--mint2);border-radius:16px;padding:11px 14px;box-shadow:var(--sh);width:64%}
+.fc:nth-child(1){left:0;top:0;z-index:3}.fc:nth-child(2){left:18%;top:16px;z-index:2;opacity:.92}.fc:nth-child(3){left:36%;top:32px;z-index:1;opacity:.8}.fc:nth-child(4){left:50%;top:48px;opacity:.65}
+.fc small{color:var(--brand-d);font-size:11px;font-weight:600}.fc b{display:block;font-size:13px;margin:2px 0}.fc span{color:var(--mut);font-size:12px;display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}.ctl input,.ctl button{font:inherit;font-size:13px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px}.ctl button{background:var(--brand);color:#fff;border-color:var(--brand);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);min-width:0}
+.row{display:grid;gap:14px;margin-bottom:14px}.kp{grid-template-columns:repeat(6,1fr)}.mn{grid-template-columns:1fr 340px}.r4{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:1.4fr 1fr}.r3{grid-template-columns:1fr 1fr 1.3fr}
+.kpi{padding:14px 16px}.kh{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:12px;gap:6px}.kpi b{display:block;font-size:22px;letter-spacing:-.5px;margin-top:8px;overflow-wrap:anywhere}
+.bd{font-size:11px;font-weight:600;color:var(--brand-d);white-space:nowrap}.bd.dn{color:var(--r)}
+.pn{padding:16px}.pn h3{font-size:14px;margin-bottom:2px}.sub{color:var(--mut);font-size:12px}.big{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.leg{display:flex;gap:14px;color:var(--mut);font-size:12px;margin:6px 0}.leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.ch{position:relative}.ch svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.1);display:none;white-space:nowrap;z-index:2;top:6px}.tip b{display:block}
+.empty{color:var(--mut);font-size:13px;padding:22px 4px;text-align:center}
+.err{background:#fdecec;color:#991b1b;border:1px solid #f5c2c2;border-radius:12px;padding:12px 14px;margin-bottom:14px;display:none}
+.ai{display:flex;flex-direction:column;gap:10px;min-height:340px}.ai h3{display:flex;gap:8px;align-items:center}
+.ic{width:26px;height:26px;border-radius:8px;background:var(--mint);color:var(--brand-d);display:inline-grid;place-items:center;font-size:13px;flex:none}
+.rec{display:grid;gap:8px;max-height:210px;overflow:auto}.rec div{background:var(--bg);border-radius:10px;padding:9px 11px;font-size:12.5px}.rec b{display:block}
+.log{display:grid;gap:8px;font-size:12.5px;max-height:160px;overflow:auto}.log .u{background:var(--mint);border-radius:10px;padding:8px 10px;justify-self:end;max-width:90%}.log .a{background:var(--bg);border-radius:10px;padding:8px 10px;max-width:92%;white-space:pre-wrap}
+.ask{display:flex;gap:8px;margin-top:auto}.ask input{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);min-width:0}.ask button{width:38px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}.ask :disabled{opacity:.5;cursor:not-allowed}
+.list{list-style:none;padding:0;margin-top:8px}.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.list li:last-child{border:0}.list .r{margin-left:auto;text-align:right}.list small{display:block;color:var(--mut)}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--mint);color:var(--brand-d)}.pill.w{background:#fef3c7;color:#92400e}.pill.x{background:#fdecec;color:var(--r)}
+.bar{height:8px;border-radius:9px;background:var(--mint2);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--brand)}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;font-size:12px;cursor:pointer;white-space:nowrap}tr:last-child td{border:0}
+.th{width:36px;height:36px;border-radius:10px;background:var(--mint);color:var(--brand-d);display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none}.th img{width:100%;height:100%;object-fit:cover}.pnm{display:flex;gap:10px;align-items:center}td small{display:block;color:var(--mut)}
+@media(max-width:1150px){.kp{grid-template-columns:repeat(3,1fr)}.mn,.r2,.r3{grid-template-columns:1fr}.r4{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr 1fr}.ctl{grid-column:1/-1}}
+@media(max-width:720px){.wrap{padding:0 14px}.hd{gap:10px}.logo{flex:1}.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:8px 10px;justify-content:space-around;z-index:20}.pf div{display:none}.hero{grid-template-columns:1fr}.hero h1{font-size:26px}.fc{width:80%}.kp{grid-template-columns:1fr 1fr}.r4{grid-template-columns:1fr}.kpi b{font-size:19px}main{padding-bottom:74px}}
+</style></head><body>
+<header><div class="wrap hd">
+ <a class="logo" href="#" aria-label="STORVA home"><img src="assets/storva-logo.png" alt="STORVA" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';this.nextElementSibling.nextElementSibling.style.display='inline'"><span class="fb">S</span><span style="display:none">STORVA</span></a>
+ <nav class="tabs" id="tabs" aria-label="Main"></nav>
+ <a class="ib" id="bell" href="#" aria-label="Notifications">🔔<i id="nc"></i></a>
+ <div class="pfw"><button class="pf" id="pfb" aria-haspopup="true" aria-expanded="false"><span class="av" id="av">·</span><span><b id="un">…</b><small id="ur"></small></span></button><div class="menu" id="menu"></div></div>
+</div></header>
+<main class="wrap">
+<div class="err" id="err" role="alert"></div>
+<section class="hero"><div><div class="k" id="today"></div><h1 id="welcome">Welcome back</h1><p id="store">Loading your store…</p></div>
+ <div class="float" id="float" aria-label="AI insights"></div>
+ <div class="ctl"><input type="date" id="from" aria-label="From"><input type="date" id="to" aria-label="To"><button id="apply">Apply</button></div></section>
+<section class="row kp" id="kpis"></section>
+<section class="row mn"><div class="card pn"><h3>Revenue vs orders</h3><div class="sub" id="rvs"></div><div class="leg"><span><i style="background:var(--brand)"></i>Revenue</span><span><i style="background:var(--am)"></i>Orders</span></div><div class="ch" id="c-main"></div></div>
+ <div class="card pn ai"><h3><span class="ic">✦</span>AI assistant</h3><div class="rec" id="recs"></div><div class="log" id="log"></div><form class="ask" id="ask"><input id="q" placeholder="Ask about your store…" aria-label="Ask AI"><button aria-label="Send">➤</button></form></div></section>
+<section class="row r4"><div class="card pn"><h3>Monthly sales trend</h3><div class="ch" id="c-mon"></div></div><div class="card pn"><h3>Order performance</h3><div class="ch" id="c-ord"></div></div><div class="card pn"><h3>Visitor activity</h3><div class="ch" id="c-vis"></div></div><div class="card pn"><h3>Conversion performance</h3><div class="ch" id="c-cnv"></div></div></section>
+<section class="row r3"><div class="card pn"><h3>Order status</h3><div id="status"></div></div><div class="card pn"><h3>Store setup progress</h3><div id="setup"></div></div><div class="card pn"><h3>Recent orders</h3><ul class="list" id="recent"></ul></div></section>
+<section class="row r2"><div class="card pn"><h3>Top-selling products</h3><ul class="list" id="top"></ul></div><div class="card pn"><h3>Insights</h3><div class="rec" id="ins" style="max-height:none"></div></div></section>
+<section class="card tbl row" style="display:block"><div class="pn"><h3>Product performance</h3></div><table><thead><tr id="hd"></tr></thead><tbody id="bd"></tbody></table><div class="empty" id="pe" style="display:none">No product data yet.</div></section>
+</main>
+<script>
+/* ---- CONFIG: adjust to your real backend. No data is hardcoded in this file. ---- */
+const CFG={api:'',overview:'/api/overview',chat:'/api/ai/chat',
+ routes:{dashboard:'/dashboard',orders:'/orders',products:'/products',analytics:'/analytics',customers:'/customers',notifications:'/notifications',profile:'/profile',settings:'/settings',logout:'/logout'},
+ auth:'cookie' /* 'cookie' = credentials:include; or set CFG.token */};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,cur='INR';
+const money=n=>n==null?'—':new Intl.NumberFormat(undefined,{style:'currency',currency:cur,maximumFractionDigits:0}).format(n);
+const num=n=>n==null?'—':new Intl.NumberFormat().format(n);
+const badge=c=>c==null?'':`<span class="bd ${c<0?'dn':''}">${c>0?'+':''}${(+c).toFixed(1)}%</span>`;
+const empty=(m='No data for this period.')=>`<div class="empty">${m}</div>`;
+/* chrome */
+$('tabs').innerHTML=['dashboard','orders','products','analytics','customers'].map(k=>`<a href="${CFG.routes[k]}" class="${k=='dashboard'?'on':''}">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
+$('bell').href=CFG.routes.notifications;$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('pfb').onclick=()=>{const o=$('menu').classList.toggle('open');$('pfb').setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('.pfw'))$('menu').classList.remove('open')});
+$('menu').innerHTML=['profile','settings','logout'].map(k=>`<a href="${CFG.routes[k]}">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
+/* data */
+async function req(path,opt={}){const h={'Accept':'application/json',...(opt.body?{'Content-Type':'application/json'}:{})};if(CFG.token)h.Authorization='Bearer '+CFG.token;
+ const r=await fetch(CFG.api+path,{credentials:'include',headers:h,...opt});if(!r.ok)throw new Error(r.status+' '+r.statusText);return r.json()}
+async function load(){const p=new URLSearchParams();if($('from').value)p.set('from',$('from').value);if($('to').value)p.set('to',$('to').value);
+ $('err').style.display='none';
+ try{D=await req(CFG.overview+(p.toString()?'?'+p:''));render()}catch(e){$('err').style.display='block';$('err').textContent='Could not load overview data ('+e.message+'). Check CFG.api / CFG.overview and that you are signed in.';$('store').textContent='';}}
+/* charts */
+function lineChart(el,pts,{color='var(--brand)',fmt=num,series2=null,c2='var(--am)',fmt2=num,area=true}={}){
+ if(!pts||!pts.length){el.innerHTML=empty();return}
+ const W=560,H=210,M={l:42,r:series2?42:10,t:10,b:24},n=pts.length,X=i=>M.l+(n==1?(W-M.l-M.r)/2:i*(W-M.l-M.r)/(n-1));
+ const sc=a=>{const m=Math.max(...a.map(p=>p.v),0)||1;return{m,Y:v=>M.t+(1-v/m)*(H-M.t-M.b)}};
+ const A=sc(pts),B=series2?sc(series2):null;const path=(a,s)=>a.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+','+s.Y(p.v).toFixed(1)).join(' ');
+ let g='';for(let k=0;k<=3;k++){const v=A.m*k/3,y=A.Y(v);g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="4 5"/><text x="${M.l-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--mut)">${Intl.NumberFormat(undefined,{notation:'compact'}).format(v)}</text>`;if(B)g+=`<text x="${W-M.r+6}" y="${y+4}" font-size="10" fill="var(--mut)">${Intl.NumberFormat(undefined,{notation:'compact'}).format(B.m*k/3)}</text>`}
+ let x='';[0,.5,1].forEach(f=>{const i=Math.round(f*(n-1));x+=`<text x="${X(i)}" y="${H-6}" text-anchor="${f==0?'start':f==1?'end':'middle'}" font-size="10" fill="var(--mut)">${esc(pts[i].l)}</text>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}${x}${area&&!B?`<path d="${path(pts,A)} L${X(n-1)},${A.Y(0)} L${X(0)},${A.Y(0)}Z" fill="${color}" fill-opacity=".07"/>`:''}${B?`<path d="${path(series2,B)}" fill="none" stroke="${c2}" stroke-width="2.2"/>`:''}<path d="${path(pts,A)}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/><line class="vl" y1="${M.t}" y2="${H-M.b}" stroke="var(--brand)" stroke-opacity=".3" visibility="hidden"/></svg><div class="tip"></div>`;
+ const s=el.querySelector('svg'),t=el.querySelector('.tip'),vl=el.querySelector('.vl');
+ const mv=e=>{const r=s.getBoundingClientRect(),px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W,i=Math.max(0,Math.min(n-1,Math.round(n==1?0:(px-M.l)/((W-M.l-M.r)/(n-1)))));vl.setAttribute('x1',X(i));vl.setAttribute('x2',X(i));vl.setAttribute('visibility','visible');
+  t.innerHTML=`<b>${esc(pts[i].l)}</b>${fmt(pts[i].v)}${series2?`<br><span style="color:var(--am)">●</span> ${fmt2(series2[i].v)}`:''}`;t.style.display='block';t.style.left=Math.min(X(i)/W*r.width+10,r.width-t.offsetWidth)+'px'};
+ s.onmousemove=mv;s.ontouchmove=mv;s.onmouseleave=()=>{t.style.display='none';vl.setAttribute('visibility','hidden')}}
+function barChart(el,pts,fmt=num){if(!pts||!pts.length){el.innerHTML=empty();return}
+ const W=560,H=210,M={l:42,r:8,t:10,b:24},n=pts.length,m=Math.max(...pts.map(p=>p.v),0)||1,bw=(W-M.l-M.r)/n;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${pts.map((p,i)=>{const h=p.v/m*(H-M.t-M.b);return `<rect x="${M.l+i*bw+bw*.18}" y="${H-M.b-h}" width="${bw*.64}" height="${h}" rx="4" fill="var(--brand)" fill-opacity="${i==n-1?1:.55}"><title>${esc(p.l)}: ${esc(fmt(p.v))}</title></rect>`+((n<=12||i%Math.ceil(n/8)==0)?`<text x="${M.l+i*bw+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(p.l)}</text>`:'')}).join('')}<text x="${M.l-6}" y="${M.t+8}" text-anchor="end" font-size="10" fill="var(--mut)">${Intl.NumberFormat(undefined,{notation:'compact'}).format(m)}</text></svg>`}
+/* render — every value comes from D */
+function render(){cur=D.currency||'INR';const ts=D.timeseries||[];
+ $('welcome').textContent='Welcome back'+(D.user?.name?', '+D.user.name.split(' ')[0]:'');$('store').textContent=D.store?.name||'';
+ $('un').textContent=D.user?.name||'';$('ur').textContent=D.user?.role||'';$('av').textContent=(D.user?.name||'?')[0].toUpperCase();
+ const u=D.notifications?.unread||0;$('nc').style.display=u?'grid':'none';$('nc').textContent=u>99?'99+':u;
+ if(D.range){$('from').value=D.range.from||'';$('to').value=D.range.to||''}
+ const ins=D.insights||[];$('float').innerHTML=ins.slice(0,4).map(i=>`<div class="fc"><small>${esc(i.category||'Insight')}</small><b>${esc(i.title)}</b><span>${esc(i.body||'')}</span></div>`).join('')||`<div class="empty" style="text-align:left">Insights appear here once your store has activity.</div>`;
+ $('ins').innerHTML=ins.map(i=>`<div><b>${esc(i.title)}</b>${esc(i.body||'')}</div>`).join('')||empty('No insights yet.');
+ const rc=D.recommendations||[];$('recs').innerHTML=rc.map(r=>`<div><b>${esc(r.title)}</b>${esc(r.body||'')}</div>`).join('')||empty('No recommendations yet.');
+ const K=D.kpis||{},defs=[['↗','Total revenue','revenue',money],['▤','Total orders','orders',num],['◫','Total products','products',num],['☺','Store visitors','visitors',num],['◎','Conversion rate','conversion',v=>v==null?'—':(+v).toFixed(2)+'%'],['₹','Avg. order value','aov',money]];
+ $('kpis').innerHTML=defs.map(([i,l,k,f])=>`<div class="card kpi"><div class="kh"><span><span class="ic">${i}</span> ${l}</span>${badge(K[k]?.change)}</div><b>${f(K[k]?.value)}</b></div>`).join('');
+ const L=p=>p.label||p.date;$('rvs').textContent=ts.length?'Revenue (left axis) and orders (right axis)':'';
+ lineChart($('c-main'),ts.map(p=>({l:L(p),v:p.revenue})),{fmt:money,series2:ts.map(p=>({l:L(p),v:p.orders})),fmt2:num});
+ barChart($('c-mon'),(D.monthly||[]).map(m=>({l:m.month,v:m.revenue})),money);
+ barChart($('c-ord'),ts.map(p=>({l:L(p),v:p.orders})));
+ lineChart($('c-vis'),ts.map(p=>({l:L(p),v:p.visitors})));
+ lineChart($('c-cnv'),ts.map(p=>({l:L(p),v:p.conversion})),{fmt:v=>(+v).toFixed(2)+'%'});
+ const S=D.statusBreakdown||[],tot=S.reduce((a,s)=>a+s.count,0);
+ $('status').innerHTML=tot?S.map(s=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(s.status)}</span><b>${num(s.count)} · ${(s.count/tot*100).toFixed(0)}%</b></div><div class="bar"><i style="width:${s.count/tot*100}%"></i></div></div>`).join(''):empty('No orders yet.');
+ const T=D.setup||[],dn=T.filter(t=>t.done).length;
+ $('setup').innerHTML=T.length?`<div class="big">${Math.round(dn/T.length*100)}%</div><div class="bar"><i style="width:${dn/T.length*100}%"></i></div><ul class="list">${T.map(t=>`<li><span>${t.done?'✔':'☐'}</span>${esc(t.label)}${t.href&&!t.done?`<a class="r pill" href="${esc(t.href)}">Do it</a>`:''}</li>`).join('')}</ul>`:empty('No setup steps.');
+ const pc=s=>/deliver|complete|paid|fulfil/i.test(s)?'':/cancel|fail|refund/i.test(s)?'x':'w';
+ $('recent').innerHTML=(D.recentOrders||[]).map(o=>`<li><div><b>#${esc(o.id)}</b><small>${esc(o.customer||'')}</small></div><div class="r"><b>${money(o.total)}</b><small><span class="pill ${pc(o.status||'')}">${esc(o.status||'')}</span></small></div></li>`).join('')||empty('No orders yet.');
+ const tp=D.topProducts||[];$('top').innerHTML=tp.slice(0,5).map(p=>`<li><span class="th">${p.image?`<img src="${esc(p.image)}" alt="">`:esc((p.name||'?')[0])}</span><div>${esc(p.name)}<small>${num(p.unitsSold)} sold</small></div><div class="r"><b>${money(p.revenue)}</b></div></li>`).join('')||empty('No sales yet.');
+ tbl()}
+const C=[['Product','name'],['Units sold','unitsSold'],['Orders','orders'],['Conversion','conversion'],['Stock','stock'],['Price','price']];let sk='unitsSold',dr=-1;
+function tbl(){const P=D?.topProducts||[];$('pe').style.display=P.length?'none':'block';
+ $('hd').innerHTML=C.map(([l,k])=>`<th tabindex="0" data-k="${k}" aria-sort="${k==sk?(dr>0?'ascending':'descending'):'none'}">${l} ${k==sk?(dr>0?'↑':'↓'):'↕'}</th>`).join('');
+ $('bd').innerHTML=[...P].sort((a,b)=>((a[sk]??-1)>(b[sk]??-1)?1:-1)*dr).map(p=>`<tr><td><div class="pnm"><span class="th">${p.image?`<img src="${esc(p.image)}" alt="">`:esc((p.name||'?')[0])}</span><div>${esc(p.name)}<small>${esc(p.category||'')}</small></div></div></td><td>${num(p.unitsSold)}</td><td>${num(p.orders)}</td><td>${p.conversion==null?'—':(+p.conversion).toFixed(2)+'%'}</td><td ${p.stock!=null&&p.stock<=(p.lowStockAt??5)?'style="color:var(--r)"':''}>${p.stock==null?'—':num(p.stock)}</td><td>${money(p.price)}</td></tr>`).join('');
+ $('hd').querySelectorAll('th').forEach(t=>{const f=()=>{const k=t.dataset.k;dr=sk==k?-dr:-1;sk=k;tbl()};t.onclick=f;t.onkeydown=e=>{if(e.key=='Enter')f()}})}
+$('apply').onclick=load;
+/* AI chat — uses your existing AI endpoint; disabled if none configured */
+$('ask').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;const add=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d};
+ add('u',q);$('q').value='';const w=add('a','…');try{const r=await req(CFG.chat,{method:'POST',body:JSON.stringify({message:q,from:$('from').value,to:$('to').value})});w.textContent=r.reply||r.message||'No answer returned.'}catch(x){w.textContent='AI is unavailable ('+x.message+').'}};
+load();
+</script></body></html>

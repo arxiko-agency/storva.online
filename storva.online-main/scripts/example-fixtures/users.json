@@ -1,0 +1,10 @@
+[
+  {
+    "_id": "651a1b1c1d1e1f0001000001",
+    "name": "Legacy Merchant",
+    "email": "merchant@example.com",
+    "phone": "919876543210",
+    "emailVerified": true,
+    "phoneVerified": true
+  }
+]

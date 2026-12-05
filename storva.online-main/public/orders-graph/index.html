@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GREEN SEELS – Order &amp; Revenue Overview</title>
+  <link rel="stylesheet" href="css/orders-graph.css">
+</head>
+<body>
+  <main class="gs-page">
+    <div id="orders-graph"></div>
+  </main>
+  <script src="config.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/orders-graph.js"></script>
+  <script>
+    GSOrdersGraph.mount(document.getElementById('orders-graph'), window.GS_CONFIG);
+  </script>
+</body>
+</html>
