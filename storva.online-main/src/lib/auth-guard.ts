@@ -1,4 +1,3 @@
-import { isMobileVerified } from './mobile-verification';
 import { safeRedirect } from './auth-redirect';
 
 /**
@@ -14,18 +13,14 @@ export function loginRedirectFor(opts: { hadSession: boolean; user: unknown; hre
 }
 
 /**
- * Decide where an already-signed-in user on /login or /signup should be routed cleanly
- * instead of showing the login/signup screen again (including on browser Back navigation).
+ * Decide where an already-signed-in user on /login should be routed cleanly
+ * instead of showing the login screen again (including on browser Back navigation).
  */
 export function postAuthRouteFor(opts: {
-  user: { phone?: string | null; phone_confirmed_at?: string | null } | null | undefined;
+  user: unknown;
   redirect?: unknown;
   rememberedRedirect?: string | null;
-}): { to: '/verify-mobile'; search: { redirect: string } } | { to: string } | null {
+}): { to: string } | null {
   if (!opts.user) return null;
-  const to = safeRedirect(opts.redirect ?? opts.rememberedRedirect);
-  if (!isMobileVerified(opts.user)) {
-    return { to: '/verify-mobile', search: { redirect: to } };
-  }
-  return { to };
+  return { to: safeRedirect(opts.redirect ?? opts.rememberedRedirect) };
 }
