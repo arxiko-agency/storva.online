@@ -60,7 +60,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to={signedIn ? "/dashboard" : "/login"}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary-gradient px-5 py-2.5 text-sm font-semibold text-white shadow-cta transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163832]"
+            className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary-gradient px-3.5 py-2 text-xs font-semibold text-white shadow-cta transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#163832] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
           >
             <span>{signedIn ? "Open store" : "Start selling"}</span>
             <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
