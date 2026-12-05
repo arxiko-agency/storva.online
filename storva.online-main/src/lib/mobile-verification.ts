@@ -154,3 +154,10 @@ export function isMobileVerified(
 }
 export const MOBILE_VERIFICATION_REQUIRED =
   (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.['VITE_REQUIRE_MOBILE_VERIFICATION'] === 'true';
+export const MOBILE_NOT_VERIFIED = 'MOBILE_NOT_VERIFIED: Verify your mobile number to continue.';
+
+export function hasVerifiedMobileClaim(claims: unknown): boolean {
+  if (!MOBILE_VERIFICATION_REQUIRED) return true;
+  const phone = (claims as { phone?: unknown } | null | undefined)?.phone;
+  return typeof phone === 'string' && phone.length > 0;
+}
