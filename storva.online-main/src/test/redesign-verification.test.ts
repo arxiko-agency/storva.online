@@ -27,7 +27,6 @@ describe("STORVA redesign & bug-fix verification", () => {
       "/login",
       "/signup",
       "/reset-password",
-      "/verify-mobile",
       "/onboarding",
       "/dashboard",
       "/products",
@@ -123,18 +122,10 @@ describe("STORVA redesign & bug-fix verification", () => {
     expect(hero).not.toMatch(/\.storva\.in/);
   });
 
-  it("supports Google, Email/Password, and Mobile OTP auth on login and signup", () => {
-    const otpAuth = readFileSync(resolve(root, "components/mobile-otp-auth.tsx"), "utf8");
-    expect(otpAuth).toMatch(/signInWithOtp/);
-    expect(otpAuth).toMatch(/verifyOtp/);
-
-    const emailLogin = readFileSync(resolve(root, "components/email-login.tsx"), "utf8");
-    expect(emailLogin).toMatch(/MobileOtpAuth/);
-    expect(emailLogin).toMatch(/Mobile OTP/);
-
-    const signup = readFileSync(resolve(root, "routes/signup.tsx"), "utf8");
-    expect(signup).toMatch(/signUpWithGoogle/);
-    expect(signup).toMatch(/MobileOtpAuth/);
+  it("uses Google as the only merchant sign-in", () => {
+    const login = readFileSync(resolve(root, "routes/login.tsx"), "utf8");
+    expect(login).toMatch(/signInWithOAuth/);
+    expect(login).not.toMatch(/signInWithOtp|signInWithPassword|MobileOtpAuth|EmailLogin/);
   });
 
   it("collects separate store name, https://subdomain.storva.in availability check, email, mobile, category and address in onboarding", () => {
