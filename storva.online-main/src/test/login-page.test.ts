@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -12,7 +12,7 @@ describe('login page', () => {
   });
   it('offers Google as the primary sign-in and starts the real OAuth flow', () => {
     expect(source).toMatch(/Continue with Google/);
-    expect(source).toMatch(/signInWithOAuth\('google'/);
+    expect(source).toMatch(/signInWithOAuth\(\{ provider: 'google'/);
   });
   it('handles loading, cancellation and failure for Google', () => {
     expect(source).toMatch(/googleLoading/);
@@ -22,32 +22,22 @@ describe('login page', () => {
 });
 
 describe('Google-only login', () => {
-  it('has no email/password, magic-link or password-reset sign-in left on the page', () => {
+  it('has no email/password, magic-link, mobile OTP or password-reset sign-in left on the page', () => {
     expect(source).not.toMatch(/signInWithPassword|signUp\(|signInWithOtp|resetPasswordForEmail/);
-    expect(source).not.toMatch(/<form|<input|type="password"/);
+    expect(source).not.toMatch(/<form|<input|type="password"|type="tel"/);
+    expect(source).not.toMatch(/EmailLogin|MobileOtpAuth|Send OTP|verify-mobile|isMobileVerified/);
   });
-  it('tells people up front that mobile verification is required, and links the legal pages', () => {
-    expect(source).toMatch(/Mobile number verification is required/);
+  it('links the legal pages and keeps the post-login redirect safe', () => {
     expect(source).toMatch(/to="\/terms"/);
     expect(source).toMatch(/to="\/privacy"/);
-  });
-  it('still sends unverified accounts to /verify-mobile and keeps the redirect safe', () => {
-    expect(source).toMatch(/isMobileVerified\(user\)/);
-    expect(source).toMatch(/to: '\/verify-mobile', search: \{ redirect: to \}/);
     expect(source).toMatch(/safeRedirect\(search\.redirect \?\? readRememberedRedirect\(\)\)/);
   });
-});
-
-describe('mobile verification page', () => {
-  const page = readFileSync(resolve(__dirname, '../routes/verify-mobile.tsx'), 'utf8');
-  it('offers Send OTP, Verify OTP, Resend OTP and Change number', () => {
-    expect(page).toMatch(/'Send OTP'/);
-    expect(page).toMatch(/'Verify OTP'/);
-    expect(page).toMatch(/'Resend OTP'/);
-    expect(page).toMatch(/Change number/);
-  });
-  it('uses the flexible segmented code input (no fixed-width boxes that overflow small phones)', () => {
-    expect(page).toMatch(/auth-otp__slot/);
-    expect(page).not.toMatch(/InputOTPSlot/);
+  it('has no mobile verification page, and old signup / reset links go back to the Google page', () => {
+    const root = resolve(__dirname, '..');
+    expect(existsSync(resolve(root, 'routes/verify-mobile.tsx'))).toBe(false);
+    expect(existsSync(resolve(root, 'components/email-login.tsx'))).toBe(false);
+    for (const f of ['signup', 'reset-password']) {
+      expect(readFileSync(resolve(root, `routes/${f}.tsx`), 'utf8')).toMatch(/redirect\(\{ to: '\/login'/);
+    }
   });
 });
