@@ -1,1 +1,393 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ */
+@import "tailwindcss" source(none);
+@source "./components/storva";
+@source "./routes/index.tsx";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@theme inline {
+  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --color-brand-soft: var(--brand-soft);
+  --color-mint: var(--mint);
+  --color-sage: var(--sage);
+  --color-secondary-green: var(--secondary-green);
+  --color-deep: var(--deep);
+  --color-deep-darkest: var(--deep-darkest);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-deep-muted: var(--deep-muted);
+  --color-primary-glow: var(--primary-glow);
+  --color-store-cream: var(--store-cream);
+  --color-store-ink: var(--store-ink);
+  --color-device: var(--device);
+  --color-device-base: var(--device-base);
+  --shadow-showcase: var(--shadow-showcase-value);
+  --shadow-cta: var(--shadow-cta-value);
+  --shadow-soft: var(--shadow-soft-value);
+  --shadow-elevated: var(--shadow-elevated-value);
+}
+
+/* Official STORVA Palette:
+ * Darkest: #051F20 | Deep Forest: #0B2B26 | Primary Dark: #163832
+ * Secondary: #235347 | Soft Sage: #8EB69B | Light Mint: #DAF1DE | White: #FFFFFF
+ */
+:root {
+  --radius: 0.875rem;
+  --background: #ffffff;
+  --foreground: #051f20;
+  --card: #ffffff;
+  --card-foreground: #051f20;
+  --popover: #ffffff;
+  --popover-foreground: #051f20;
+  --primary: #163832;
+  --primary-foreground: #ffffff;
+  --secondary-green: #235347;
+  --sage: #8eb69b;
+  --primary-glow: #8eb69b;
+  --secondary: #daf1de;
+  --secondary-foreground: #0b2b26;
+  --muted: #f2f9f4;
+  --muted-foreground: #2d554b;
+  --accent: #daf1de;
+  --accent-foreground: #0b2b26;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: rgba(22, 56, 50, 0.13);
+  --input: rgba(22, 56, 50, 0.18);
+  --ring: #235347;
+
+  /* Official mint & deep forest surfaces */
+  --mint: #daf1de;
+  --brand-soft: #eaf7ed;
+  --deep: #0b2b26;
+  --deep-darkest: #051f20;
+  --deep-foreground: #ffffff;
+  --deep-muted: #8eb69b;
+
+  /* Sample storefront tokens (strictly within green/white/warm neutral) */
+  --store-cream: #edf7ef;
+  --store-ink: #051f20;
+  --device: #0b2b26;
+  --device-base: #c5ded0;
+  --grid-line: rgba(142, 182, 155, 0.16);
+
+  --shadow-soft-value: 0 1px 2px rgba(5, 31, 32, 0.04), 0 14px 32px -18px rgba(5, 31, 32, 0.18);
+  --shadow-elevated-value: 0 48px 90px -38px rgba(5, 31, 32, 0.34), 0 18px 36px -20px rgba(22, 56, 50, 0.22);
+  --shadow-showcase-value: var(--shadow-elevated-value);
+  --shadow-cta-value: 0 1px 0 rgba(255, 255, 255, 0.24) inset, 0 14px 28px -12px rgba(22, 56, 50, 0.58);
+
+  --gradient-hero:
+    radial-gradient(58% 48% at 78% 18%, rgba(218, 241, 222, 0.85) 0%, transparent 70%),
+    radial-gradient(45% 42% at 15% 12%, rgba(142, 182, 155, 0.18) 0%, transparent 72%),
+    linear-gradient(180deg, #f8fcf9 0%, #ffffff 76%);
+  --gradient-primary: linear-gradient(135deg, #235347 0%, #163832 55%, #0b2b26 100%);
+  --gradient-deep:
+    radial-gradient(75% 85% at 86% 6%, rgba(35, 83, 71, 0.72) 0%, transparent 62%),
+    radial-gradient(60% 70% at 4% 96%, rgba(142, 182, 155, 0.14) 0%, transparent 60%),
+    linear-gradient(155deg, #0b2b26 0%, #051f20 100%);
+  --gradient-tint-tr: radial-gradient(70% 65% at 100% 0%, rgba(218, 241, 222, 0.75) 0%, transparent 70%);
+  --gradient-tint-bl: radial-gradient(70% 70% at 0% 100%, rgba(218, 241, 222, 0.8) 0%, transparent 70%);
+  --gradient-card-spot: radial-gradient(60% 50% at 50% 0%, rgba(142, 182, 155, 0.2) 0%, transparent 70%);
+
+  --chart-1: #163832;
+  --chart-2: #235347;
+  --chart-3: #8eb69b;
+  --chart-4: #daf1de;
+  --chart-5: #0b2b26;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #051f20;
+  --sidebar-primary: #163832;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #daf1de;
+  --sidebar-accent-foreground: #0b2b26;
+  --sidebar-border: rgba(22, 56, 50, 0.12);
+  --sidebar-ring: #235347;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    color: #051f20;
+  }
+
+  ::selection {
+    background: rgba(142, 182, 155, 0.35);
+    color: #051f20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-deep-gradient {
+  background: var(--gradient-deep);
+}
+
+@utility bg-primary-gradient {
+  background-image: var(--gradient-primary);
+}
+
+@utility bg-tint-tr {
+  background-image: var(--gradient-tint-tr);
+}
+
+@utility bg-tint-bl {
+  background-image: var(--gradient-tint-bl);
+}
+
+@utility bg-card-spot {
+  background-image: var(--gradient-card-spot);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility mask-fade-b {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 80%);
+}
+
+@utility mask-fade-y {
+  mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
+}
+
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/* Glass-effect button & surface helpers for public pages */
+.glass-pill {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(22, 56, 50, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 12px 30px -16px rgba(5, 31, 32, 0.22);
+}
+
+.glass-btn-light {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(218, 241, 222, 0.45) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(22, 56, 50, 0.16);
+  color: #051f20;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 20px -12px rgba(5, 31, 32, 0.2);
+}
+
+.glass-btn-light:hover {
+  background: linear-gradient(180deg, #ffffff 0%, rgba(218, 241, 222, 0.78) 100%);
+  border-color: rgba(35, 83, 71, 0.35);
+  transform: translateY(-1px);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 36s linear infinite;
+}
+
+@keyframes sv-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float-slow {
+  animation: sv-float-slow 5.5s ease-in-out infinite;
+}
+
+@keyframes sv-store-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.animate-store-scroll {
+  animation: sv-store-scroll 26s linear infinite;
+}
+
+@keyframes sv-store-scrollbar {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    transform: translate3d(0, 260px, 0);
+    opacity: 0;
+  }
+}
+
+.animate-store-scrollbar {
+  animation: sv-store-scrollbar 13s linear infinite;
+}
+
+/* Scroll-in reveal driven by <Reveal>; visible cleanly without trapping content invisible. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-store-scroll,
+  .animate-store-scrollbar {
+    animation: none;
+  }
+}
+
+/* Device mockups: content is sized in em, and 1em scales with the screen width. */
+@utility device-screen {
+  container-type: inline-size;
+}
+
+@utility screen-laptop {
+  font-size: calc(100cqw / 64);
+}
+
+@utility screen-phone {
+  font-size: calc(100cqw / 22);
+}
+
+@utility screen-panel {
+  font-size: calc(100cqw / 38);
+}
+
+@utility text-brand-gradient {
+  background-image: linear-gradient(110deg, #163832 0%, #235347 55%, #8eb69b 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@keyframes carousel-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Phone polish: never scroll sideways, keep swipe lanes smooth. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+[aria-roledescription="carousel"] {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  touch-action: pan-x pan-y;
+}
