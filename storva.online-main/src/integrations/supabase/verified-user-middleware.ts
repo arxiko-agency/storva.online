@@ -1,19 +1,12 @@
-/**
- * Build-time sign-in switches (Vite replaces VITE_* values when the app is built, so redeploy after changing them).
- *
- *  VITE_GOOGLE_OAUTH_MODE
- *    "supabase" (default) Google through YOUR Supabase project's own Google provider.
- *    "off"      hide the Google button.
- */
-const env = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {}) as Record<string, string | undefined>;
+import { createMiddleware } from '@tanstack/react-start'
+import { requireSupabaseAuth } from './auth-middleware'
+import { MOBILE_NOT_VERIFIED, hasVerifiedMobileClaim } from '@/lib/mobile-verification'
 
-export type GoogleMode = 'supabase' | 'off';
-
-export const GOOGLE_MODE: GoogleMode =
-  env['VITE_GOOGLE_OAUTH_MODE'] === 'off' ? 'off' : 'supabase';
-
-/**
- * True when the backend (Supabase) address and public key were provided at build time.
- * When they are missing the client uses a placeholder host, so sign-in actions check this first.
- */
-export const SUPABASE_CONFIGURED = Boolean(env['VITE_SUPABASE_URL'] && env['VITE_SUPABASE_PUBLISHABLE_KEY']);
+export const requireVerifiedUser = createMiddleware({ type: 'function' })
+  .middleware([requireSupabaseAuth])
+  .server(async ({ next, context }) => {
+    if (!hasVerifiedMobileClaim(context.claims)) {
+      throw new Error(MOBILE_NOT_VERIFIED)
+    }
+    return next({ context })
+  })
