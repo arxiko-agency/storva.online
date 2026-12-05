@@ -146,3 +146,9 @@ export function readPending(): PendingVerification | null {
 export function clearPending(): void {
   try { sessionStorage.removeItem(PENDING_KEY); } catch { /* nothing stored */ }
                        }
+export function isMobileVerified(
+  user: { phone?: string | null; phone_confirmed_at?: string | null } | null | undefined,
+): boolean {
+  if (!MOBILE_VERIFICATION_REQUIRED) return true;
+  return !!user && !!user.phone && !!user.phone_confirmed_at;
+}
