@@ -1,25 +1,11 @@
 /**
- * Mandatory mobile-number verification.
- *
- * The one-time code is generated, sent (SMS) and checked by the authentication backend itself
- * (phone change flow: `updateUser({ phone })` -> `verifyOtp({ type: 'phone_change' })`). Nothing here creates or
- * validates a code on the client, so a code can never be skipped or guessed locally. This module only holds the pure
- * helpers: country list, number validation, "is this account verified?" checks, and safe error messages.
+ * Mobile-number helpers (country list, validation, safe OTP error messages) used only by the storefront customer
+ * account on shop pages. Merchant sign-in to STORVA is Google-only and needs no mobile number.
  */
-
-/**
- * Mobile OTP verification is OPT-IN. Set VITE_REQUIRE_MOBILE_VERIFICATION=true (at build time) only after the Phone
- * provider and an SMS gateway (DLT-registered for India) work. Without an SMS provider nobody can receive a code, so
- * making it mandatory locks every merchant out of the dashboard.
- */
-export const MOBILE_VERIFICATION_REQUIRED =
-  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.['VITE_REQUIRE_MOBILE_VERIFICATION'] === 'true';
 
 export const OTP_LENGTH = 6;
 /** Matches the backend's minimum gap between two SMS sends to the same user. */
 export const RESEND_SECONDS = 60;
-/** Thrown by server functions when the caller has no verified mobile number. */
-export const MOBILE_NOT_VERIFIED = 'MOBILE_NOT_VERIFIED: Verify your mobile number to continue.';
 
 export type Country = {
   iso: string;
@@ -95,24 +81,6 @@ export function maskMobile(e164: string): string {
   return `${e164.slice(0, 3)}${'•'.repeat(e164.length - 7)}${e164.slice(-4)}`;
 }
 
-type PhoneUser = { phone?: string | null; phone_confirmed_at?: string | null } | null | undefined;
-
-/** Account-level check on a user fetched from the auth server (`getUser`): a number exists AND it was confirmed by OTP. */
-export function isMobileVerified(user: PhoneUser): boolean {
-  if (!MOBILE_VERIFICATION_REQUIRED) return true;
-  return !!user && !!user.phone && !!user.phone_confirmed_at;
-}
-
-/**
- * Server-side check on verified token claims. The backend only copies a number into the token's `phone` claim after the
- * OTP was confirmed (a pending number stays in `phone_change`), so an empty claim means "not verified".
- */
-export function hasVerifiedMobileClaim(claims: unknown): boolean {
-  if (!MOBILE_VERIFICATION_REQUIRED) return true;
-  const phone = (claims as { phone?: unknown } | null | undefined)?.phone;
-  return typeof phone === 'string' && phone.length > 0;
-}
-
 export function secondsLeft(resendAt: number, now: number): number {
   return Math.max(0, Math.ceil((resendAt - now) / 1000));
 }
@@ -177,4 +145,4 @@ export function readPending(): PendingVerification | null {
 }
 export function clearPending(): void {
   try { sessionStorage.removeItem(PENDING_KEY); } catch { /* nothing stored */ }
-}
+                       }
