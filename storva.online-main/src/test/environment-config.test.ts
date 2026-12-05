@@ -30,7 +30,6 @@ describe("environment safety", () => {
     // Non-secret switches / placeholders that the example documents on purpose. Anything else must be empty or YOUR_*.
     const safeSwitches: Record<string, RegExp> = {
       VITE_GOOGLE_OAUTH_MODE: /^(off|lovable|supabase)$/,
-      VITE_EMAIL_LOGIN: /^(true|false)$/,
       MAIL_FROM: /^"[^"<]*<[^@\s>]+@example\.com>"$/,
     };
     for (const line of assignments) {
