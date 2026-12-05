@@ -5,7 +5,6 @@ import path from "node:path";
 export default defineConfig({
   plugins: [react()],
   test: {
-    env: { VITE_REQUIRE_MOBILE_VERIFICATION: "true" },
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
