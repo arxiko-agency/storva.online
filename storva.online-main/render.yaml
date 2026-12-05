@@ -14,10 +14,8 @@ services:
         sync: false
       - key: VITE_SUPABASE_PUBLISHABLE_KEY
         sync: false
-      - key: VITE_EMAIL_LOGIN
-        value: "true"
       - key: VITE_GOOGLE_OAUTH_MODE
-        value: "off"
+        value: "supabase"
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
