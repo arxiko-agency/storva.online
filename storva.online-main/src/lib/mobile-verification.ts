@@ -152,3 +152,5 @@ export function isMobileVerified(
   if (!MOBILE_VERIFICATION_REQUIRED) return true;
   return !!user && !!user.phone && !!user.phone_confirmed_at;
 }
+export const MOBILE_VERIFICATION_REQUIRED =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.['VITE_REQUIRE_MOBILE_VERIFICATION'] === 'true';
