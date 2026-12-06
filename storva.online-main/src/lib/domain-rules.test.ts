@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_STOREFRONT_BASE_DOMAIN,
+  isPlaceholderSlug,
   extractSubdomainSlug,
   isValidStoreSlug,
   normalizeBaseDomain,
   resolveStorefrontUrls,
+  sanitizeSlugInput,
+  storefrontHost,
   slugifyStoreName,
 } from "./domain-rules";
 
@@ -62,5 +66,34 @@ describe("resolveStorefrontUrls & extractSubdomainSlug", () => {
     expect(extractSubdomainSlug("api.storva.app", "storva.app")).toBeNull();
     expect(extractSubdomainSlug("storva.app", "storva.app")).toBeNull();
     expect(extractSubdomainSlug("a.b.storva.app", "storva.app")).toBeNull();
+  });
+});
+
+describe("storename.storva.online domains", () => {
+  it("defaults the public base domain to storva.online", () => {
+    expect(DEFAULT_STOREFRONT_BASE_DOMAIN).toBe("storva.online");
+    expect(storefrontHost("ashrafstore", DEFAULT_STOREFRONT_BASE_DOMAIN)).toBe("ashrafstore.storva.online");
+  });
+
+  it("routes <store>.storva.online hosts to the store slug", () => {
+    expect(extractSubdomainSlug("ashrafstore.storva.online", "storva.online")).toBe("ashrafstore");
+    expect(extractSubdomainSlug("storva.online", "storva.online")).toBeNull();
+    expect(extractSubdomainSlug("www.storva.online", "storva.online")).toBeNull();
+    expect(extractSubdomainSlug("storva-2-0-abc.vercel.app", "storva.online")).toBeNull();
+  });
+
+  it("never lets spaces or invalid characters through when typing a store name", () => {
+    expect(sanitizeSlugInput("My Bakery!")).toBe("mybakery");
+    expect(sanitizeSlugInput("Trendy_Shop 99")).toBe("trendyshop99");
+    expect(sanitizeSlugInput("--fashion--hub")).toBe("fashion-hub");
+    expect(sanitizeSlugInput("a".repeat(50))).toHaveLength(30);
+  });
+});
+
+describe("placeholder store addresses", () => {
+  it("recognises the database-generated temporary slug so it is never shown as a real domain", () => {
+    expect(isPlaceholderSlug("store-ca4b0a94")).toBe(true);
+    expect(isPlaceholderSlug("ashrafstore")).toBe(false);
+    expect(isPlaceholderSlug(null)).toBe(false);
   });
 });
