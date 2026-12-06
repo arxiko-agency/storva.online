@@ -57,7 +57,8 @@ export default {
           }
         }
       }
-      const baseDomain = process.env["STOREFRONT_BASE_DOMAIN"] ?? process.env["VITE_STOREFRONT_BASE_DOMAIN"];
+      const configuredDomain = (process.env["STOREFRONT_BASE_DOMAIN"] ?? process.env["VITE_STOREFRONT_BASE_DOMAIN"] ?? "").trim().toLowerCase();
+      const baseDomain = configuredDomain === "off" || configuredDomain === "none" ? null : configuredDomain || "storva.online";
       const url = new URL(request.url);
       if (url.pathname === "/" || url.pathname === "") {
         const { extractSubdomainSlug } = await import("./lib/domain-rules");
