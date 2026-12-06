@@ -129,7 +129,7 @@ function Login() {
       if (GOOGLE_MODE === 'supabase') {
         // Your own Supabase project's Google provider (works on any host). Full-page redirect; /login finishes on return.
         markOAuthPending();
-        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl } });
+        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl, queryParams: { prompt: 'select_account' } } });
         if (error) { takeOAuthPending(); setNotice({ tone: 'error', text: friendlyAuthError(error, 'oauth') }); return; }
         leavingForProvider = true;
         return;
