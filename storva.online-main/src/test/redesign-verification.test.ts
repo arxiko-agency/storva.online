@@ -122,10 +122,11 @@ describe("STORVA redesign & bug-fix verification", () => {
     expect(hero).not.toMatch(/\.storva\.in/);
   });
 
-  it("uses Google as the only merchant sign-in", () => {
+  it("keeps Google as the primary merchant sign-in, with email & password below it", () => {
     const login = readFileSync(resolve(root, "routes/login.tsx"), "utf8");
     expect(login).toMatch(/signInWithOAuth/);
-    expect(login).not.toMatch(/signInWithOtp|signInWithPassword|MobileOtpAuth|EmailLogin/);
+    expect(login).toMatch(/signInWithPassword/);
+    expect(login).not.toMatch(/signInWithOtp|MobileOtpAuth|EmailLogin/);
   });
 
   it("collects separate store name, https://subdomain.storva.online availability check, email, mobile, category and address in onboarding", () => {
