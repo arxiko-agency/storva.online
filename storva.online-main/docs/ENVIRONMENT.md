@@ -29,5 +29,6 @@ Never put server-only values in frontend code, in `.env` committed to git, or in
 ## Razorpay setup (when you are ready)
 1. Razorpay Dashboard → Settings → API Keys → generate **Test Mode** keys → add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` as secrets.
 2. Razorpay Dashboard → Settings → Webhooks → add `https://<your-domain>/api/public/razorpay-webhook`, choose the
-   `subscription.*` and `payment.failed` events, set a secret, and add the same value as `RAZORPAY_WEBHOOK_SECRET`.
+   `subscription.*`, `payment.failed`, `payment.captured`, `order.paid` and `refund.*` events (the last three confirm and
+   refund shoppers' storefront orders), set a secret, and add the same value as `RAZORPAY_WEBHOOK_SECRET`.
 3. No manual plan setup is needed: the first checkout for each paid plan creates the Razorpay plan and saves its id in `plans.razorpay_plan_monthly` / `razorpay_plan_yearly`.
