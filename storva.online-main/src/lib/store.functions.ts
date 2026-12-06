@@ -94,7 +94,7 @@ export const getStorefront = createServerFn({ method: "GET" })
     if (!store) return null;
     if (ownerIdRow?.id) {
       const { isStoreSuspended } = await import("./entitlements.server");
-      if (await isStoreSuspended(ownerIdRow.id)) return null;
+      if ((await isStoreSuspended(ownerIdRow.id)).suspended) return null;
     }
     const raw = store as { store_name: string; slug: string; theme: unknown; commerce: StorefrontCommerce; products: (Omit<StorefrontProduct, "price" | "compare_at_price" | "gst_rate"> & { price: number | string; compare_at_price: number | string | null; gst_rate: number | string | null })[] };
     const theme = parseTheme(raw.theme);
@@ -152,7 +152,7 @@ export const placeOrder = createServerFn({ method: "POST" })
       .maybeSingle();
     if (storeOwner?.id) {
       const { isStoreSuspended } = await import("./entitlements.server");
-      if (await isStoreSuspended(storeOwner.id)) {
+      if ((await isStoreSuspended(storeOwner.id)).suspended) {
         throw new Error("This store is temporarily paused by STORVA administration.");
       }
       const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
