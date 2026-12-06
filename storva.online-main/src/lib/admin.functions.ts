@@ -23,7 +23,7 @@ export const getIsPlatformAdmin = createServerFn({ method: "GET" })
       checkPlatformAdmin(context.userId, claims),
       isStoreSuspended(context.userId),
     ]);
-    return { isAdmin, isSuspended: suspended };
+    return { isAdmin, isSuspended: suspended.suspended };
   });
 
 export const getAdminDashboardOverview = createServerFn({ method: "GET" })
