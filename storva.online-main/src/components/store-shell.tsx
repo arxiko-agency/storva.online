@@ -27,7 +27,7 @@ import { Brand } from "@/components/storva-brand";
 import { NotificationBell } from "@/components/notification-bell";
 import { StorvaAiAssistant } from "@/components/storva-ai-assistant";
 import { isMobileVerified } from "@/lib/mobile-verification";
-import { resolveStorefrontUrls } from "@/lib/domain-rules";
+import { isPlaceholderSlug, resolveStorefrontUrls, storefrontHost } from "@/lib/domain-rules";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -70,10 +70,24 @@ const SIDEBAR_GROUPS = [
   },
 ] as const;
 
+/** First letter of the signed-in Google/email account (name first, then email), so the avatar follows the account. */
+function accountInitialOf(user: { email?: string | null; phone?: string | null; user_metadata?: Record<string, unknown> | null } | null | undefined): string {
+  const meta = user?.user_metadata ?? {};
+  const candidates = [meta["full_name"], meta["name"], user?.email, user?.phone];
+  for (const c of candidates) {
+    if (typeof c === "string") {
+      const ch = c.trim().match(/[\p{L}\p{N}]/u)?.[0];
+      if (ch) return ch.toUpperCase();
+    }
+  }
+  return "M";
+}
+
 export function StoreShell({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [accountLabel, setAccountLabel] = useState<string>("Merchant");
+  const [accountInitial, setAccountInitial] = useState<string>("");
   const [storeName, setStoreName] = useState("My Store");
   const [storeSlug, setStoreSlug] = useState<string | null>(null);
   const [mobileState, setMobileState] = useState<"checking" | "ok">("checking");
@@ -102,6 +116,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
         const user = data.session?.user;
         setSignedIn(!!user);
         setAccountLabel(user?.email || user?.phone || "Merchant");
+        setAccountInitial(accountInitialOf(user));
         setReady(true);
       })
       .catch(() => {
@@ -111,6 +126,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       const user = session?.user;
       setSignedIn(!!user);
       setAccountLabel(user?.email || user?.phone || "Merchant");
+      setAccountInitial(accountInitialOf(user));
       setReady(true);
       if (!session) client.clear();
     });
@@ -158,7 +174,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       .then(({ data }) => {
         if (!active || !data) return;
         if (data.store_name) setStoreName(data.store_name);
-        setStoreSlug(data.store_slug ?? null);
+        setStoreSlug(isPlaceholderSlug(data.store_slug) ? null : (data.store_slug ?? null));
       });
     void checkAdminFn()
       .then((res) => {
@@ -274,11 +290,11 @@ export function StoreShell({ children }: { children: ReactNode }) {
           <DropdownMenu>
             <DropdownMenuTrigger className="sv-profile" aria-label="Account menu">
               <span className="sv-avatar" aria-hidden="true">
-                {storeName.charAt(0).toUpperCase()}
+                {accountInitial || storeName.charAt(0).toUpperCase()}
               </span>
               <span className="sv-who">
                 <strong>{storeName}</strong>
-                <small>{storeSlug ? `${storeSlug}.storva.in` : accountLabel}</small>
+                <small>{storeSlug ? storefrontHost(storeSlug) : accountLabel}</small>
               </span>
               <ChevronDown className="size-3.5 text-[#8EB69B]" aria-hidden="true" />
             </DropdownMenuTrigger>
@@ -338,7 +354,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
             <div className="mb-4 flex items-center justify-between border-b border-[#8EB69B]/15 pb-3">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-white">{storeName}</p>
-                <p className="truncate text-xs text-[#8EB69B]">{storeSlug ? `${storeSlug}.storva.in` : accountLabel}</p>
+                <p className="truncate text-xs text-[#8EB69B]">{storeSlug ? storefrontHost(storeSlug) : accountLabel}</p>
               </div>
               <button
                 type="button"
@@ -390,12 +406,12 @@ export function StoreShell({ children }: { children: ReactNode }) {
           <div className="mb-5 rounded-2xl border border-[#8EB69B]/20 bg-gradient-to-br from-[#163832]/75 to-[#0B2B26]/85 p-3.5 shadow-inner">
             <div className="flex items-center gap-2.5">
               <span className="sv-avatar" aria-hidden="true">
-                {storeName.charAt(0).toUpperCase()}
+                {accountInitial || storeName.charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-white">{storeName}</p>
                 <p className="truncate text-[11px] text-[#8EB69B]">
-                  {storeSlug ? `${storeSlug}.storva.in` : "Active merchant"}
+                  {storeSlug ? storefrontHost(storeSlug) : "Active merchant"}
                 </p>
               </div>
             </div>
