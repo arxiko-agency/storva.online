@@ -128,12 +128,12 @@ describe("STORVA redesign & bug-fix verification", () => {
     expect(login).not.toMatch(/signInWithOtp|signInWithPassword|MobileOtpAuth|EmailLogin/);
   });
 
-  it("collects separate store name, https://subdomain.storva.in availability check, email, mobile, category and address in onboarding", () => {
+  it("collects separate store name, https://subdomain.storva.online availability check, email, mobile, category and address in onboarding", () => {
     const onboarding = readFileSync(resolve(root, "routes/_authenticated/onboarding.tsx"), "utf8");
     expect(onboarding).toMatch(/Store \/ business name/);
     expect(onboarding).toMatch(/Desired store URL \/ subdomain/);
     expect(onboarding).toMatch(/Check availability/);
-    expect(onboarding).toMatch(/https:\/\/\{form\.storeSlug \|\| "yourstorename"\}\.storva\.in/);
+    expect(onboarding).toMatch(/https:\/\/\{form\.storeSlug \|\| "yourstorename"\}\.\{getStorefrontBaseDomain\(\)\}/);
     expect(onboarding).toMatch(/Gmail \/ Contact email address/);
     expect(onboarding).toMatch(/Business mobile number/);
 
