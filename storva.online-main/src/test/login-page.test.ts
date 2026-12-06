@@ -21,10 +21,13 @@ describe('login page', () => {
   });
 });
 
-describe('Google-only login', () => {
-  it('has no email/password, magic-link, mobile OTP or password-reset sign-in left on the page', () => {
-    expect(source).not.toMatch(/signInWithPassword|signUp\(|signInWithOtp|resetPasswordForEmail/);
-    expect(source).not.toMatch(/<form|<input|type="password"|type="tel"/);
+describe('Google plus email & password login', () => {
+  it('offers email & password sign-in and sign-up under Google, with no magic-link, mobile OTP or reset flow', () => {
+    expect(source).toMatch(/signInWithPassword\(\{ email: address, password \}\)/);
+    expect(source).toMatch(/supabase\.auth\.signUp\(/);
+    expect(source).toMatch(/<PasswordField/);
+    expect(source).not.toMatch(/signInWithOtp|resetPasswordForEmail/);
+    expect(source).not.toMatch(/type="tel"/);
     expect(source).not.toMatch(/EmailLogin|MobileOtpAuth|Send OTP|verify-mobile|isMobileVerified/);
   });
   it('links the legal pages and keeps the post-login redirect safe', () => {
