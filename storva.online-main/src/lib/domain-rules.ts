@@ -37,6 +37,11 @@ export const RESERVED_STORE_SLUGS = new Set([
   "webhooks",
 ]);
 
+/** The database fills a temporary link like "store-ab12cd34" at signup. It is never a merchant's real domain. */
+export function isPlaceholderSlug(slug: string | null | undefined): boolean {
+  return /^store-[0-9a-f]{8}$/.test(slug ?? "");
+}
+
 export function isValidStoreSlug(slug: string): { ok: true } | { ok: false; reason: string } {
   const clean = slug.trim().toLowerCase();
   if (!STORE_SLUG_RE.test(clean)) {
@@ -80,13 +85,39 @@ export function normalizeBaseDomain(raw?: string | null): string | null {
   return cleaned;
 }
 
+/** Every merchant gets <store-name>.storva.online unless VITE_STOREFRONT_BASE_DOMAIN says otherwise ("off" disables it). */
+export const DEFAULT_STOREFRONT_BASE_DOMAIN = "storva.online";
+
 function readConfiguredBaseDomain(override?: string | null): string | null {
   if (override !== undefined) return normalizeBaseDomain(override);
   const viteEnv =
     typeof import.meta !== "undefined"
       ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.["VITE_STOREFRONT_BASE_DOMAIN"]
       : undefined;
-  return normalizeBaseDomain(viteEnv);
+  const raw = viteEnv?.trim().toLowerCase();
+  if (!raw) return DEFAULT_STOREFRONT_BASE_DOMAIN;
+  if (raw === "off" || raw === "none") return null;
+  return normalizeBaseDomain(raw) ?? DEFAULT_STOREFRONT_BASE_DOMAIN;
+}
+
+/** The base domain shown to merchants, e.g. "storva.online". */
+export function getStorefrontBaseDomain(): string {
+  return readConfiguredBaseDomain() ?? DEFAULT_STOREFRONT_BASE_DOMAIN;
+}
+
+/** Public host for a store, e.g. "ashrafstore.storva.online" (no protocol, never a deployment URL). */
+export function storefrontHost(slug: string, baseDomain?: string | null): string {
+  return `${slug}.${baseDomain ?? getStorefrontBaseDomain()}`;
+}
+
+/** Turns anything a merchant types into a valid slug candidate: lowercase letters, numbers and hyphens only. */
+export function sanitizeSlugInput(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+/, "")
+    .slice(0, 30);
 }
 
 export function resolveStorefrontUrls(input: {
