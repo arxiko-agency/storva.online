@@ -22,7 +22,6 @@ import { Eyebrow } from "@/components/storva/brand";
 import { FeatureCarousel } from "@/components/storva/feature-carousel";
 import { FourStepTimeline } from "@/components/storva/four-steps-timeline";
 import { HeroStorefrontPreview } from "@/components/storva/hero-storefront-preview";
-import { HeroVisual } from "@/components/storva/hero-visual";
 import { AiDraftMock, DashboardMock, OrdersInventoryMock, ProductsMock } from "@/components/storva/mockups";
 import { PricingSection } from "@/components/storva/pricing";
 import { Reveal } from "@/components/storva/reveal";
@@ -225,12 +224,6 @@ function Index() {
             <div className="relative animate-in fade-in slide-in-from-bottom-6 duration-900">
               <HeroStorefrontPreview storePreviewName={storeNameInput} />
             </div>
-          </div>
-
-          {/* Existing STORVA 3D Store Illustration positioned directly below the website preview */}
-          <div className="relative mx-auto mt-14 max-w-3xl animate-in fade-in slide-in-from-bottom-8 duration-1000 sm:mt-16">
-            <div className="absolute -inset-x-10 -bottom-10 top-10 -z-10 rounded-[3rem] bg-[#DAF1DE]/70 blur-3xl" aria-hidden />
-            <HeroVisual storePreviewName={storeNameInput} />
           </div>
         </section>
 
