@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import storvaMarkWhite from "@/assets/storva-mark-white.png";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveStorefrontUrls } from "@/lib/domain-rules";
+import { getStorefrontBaseDomain, resolveStorefrontUrls } from "@/lib/domain-rules";
 import {
   getOnboardingProgress,
   saveOnboardingStep,
@@ -330,7 +330,7 @@ function OnboardingPage() {
       title: "Store & subdomain",
       items: [
         ["Store name", form.storeName],
-        ["Storefront URL", `https://${form.storeSlug || "yourstorename"}.storva.in`],
+        ["Storefront URL", `https://${form.storeSlug || "yourstorename"}.${getStorefrontBaseDomain()}`],
         ["Country / Currency", `${COUNTRIES.find((c) => c.code === form.country)?.name ?? form.country} · ${form.currency}`],
       ],
     },
@@ -406,7 +406,7 @@ function OnboardingPage() {
                       onChange={(e) => set("storeSlug", slugify(e.target.value))}
                     />
                     <span className="whitespace-nowrap border-l border-[#8EB69B]/20 bg-[#163832]/70 px-3 py-2.5 text-sm text-[#DAF1DE]">
-                      .storva.in
+                      .{getStorefrontBaseDomain()}
                     </span>
                   </div>
                   <button
@@ -420,14 +420,14 @@ function OnboardingPage() {
                   </button>
                 </div>
                 <p className="mt-1.5 text-xs text-[#8EB69B]">
-                  Preview: <span className="font-mono text-[#DAF1DE]">https://{form.storeSlug || "yourstorename"}.storva.in</span>
+                  Preview: <span className="font-mono text-[#DAF1DE]">https://{form.storeSlug || "yourstorename"}.{getStorefrontBaseDomain()}</span>
                 </p>
                 {errors.storeSlug && (
                   <span className="mt-1 flex items-center gap-1 text-xs text-red-300"><AlertCircle size={12} />{errors.storeSlug}</span>
                 )}
                 <div className="mt-1.5 min-h-4 text-xs">
                   {slugState === "checking" && <span className="flex items-center gap-1 text-[#8EB69B]"><Loader2 size={12} className="animate-spin" />Checking availability…</span>}
-                  {slugState === "available" && <span className="flex items-center gap-1 text-[#DAF1DE]"><Check size={12} />https://{form.storeSlug}.storva.in is available</span>}
+                  {slugState === "available" && <span className="flex items-center gap-1 text-[#DAF1DE]"><Check size={12} />https://{form.storeSlug}.{getStorefrontBaseDomain()} is available</span>}
                   {slugState === "taken" && <span className="flex items-center gap-1 text-red-300"><AlertCircle size={12} />Already taken — try another subdomain</span>}
                   {slugState === "invalid" && <span className="text-[#8EB69B]">Use 3–30 letters, numbers or hyphens.</span>}
                 </div>
