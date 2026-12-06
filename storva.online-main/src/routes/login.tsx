@@ -1,6 +1,7 @@
 import { Link, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Lock, ShieldCheck, Store, Zap } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { pageHead } from '@/lib/storva';
 import { postAuthRouteFor } from '@/lib/auth-guard';
 import {
@@ -9,7 +10,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { AUTH_MESSAGES, friendlyAuthError } from '@/lib/auth-errors';
 import { GOOGLE_MODE, SUPABASE_CONFIGURED } from '@/lib/auth-config';
-import { AuthNotice, AuthShell, Spinner } from '@/components/auth-shell';
+import { AuthField, AuthNotice, AuthShell, PasswordField, Spinner } from '@/components/auth-shell';
 
 type Search = { redirect?: string | undefined; reason?: 'session_expired' | undefined };
 
@@ -53,6 +54,11 @@ function Login() {
   const navigate = useNavigate();
   const [notice, setNotice] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [pwMode, setPwMode] = useState<'signin' | 'signup'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwNotice, setPwNotice] = useState<{ tone: 'info' | 'error' | 'success'; text: string } | null>(null);
 
   const destination = () => safeRedirect(search.redirect ?? readRememberedRedirect());
   const leaving = useRef(false);
@@ -147,6 +153,39 @@ function Login() {
     }
   }
 
+  async function submitPassword(e: FormEvent) {
+    e.preventDefault();
+    if (pwBusy) return;
+    const address = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) { setPwNotice({ tone: 'error', text: 'Enter a valid email address.' }); return; }
+    if (password.length === 0) { setPwNotice({ tone: 'error', text: 'Enter your password.' }); return; }
+    if (pwMode === 'signup' && password.length < 8) { setPwNotice({ tone: 'error', text: AUTH_MESSAGES.weakPassword }); return; }
+    if (!SUPABASE_CONFIGURED) { setPwNotice({ tone: 'error', text: AUTH_MESSAGES.notConfigured }); return; }
+    setPwBusy(true);
+    setPwNotice(null);
+    setNotice(null);
+    try {
+      if (pwMode === 'signin') {
+        // On success the SIGNED_IN listener above sends the merchant to their store.
+        const { error } = await supabase.auth.signInWithPassword({ email: address, password });
+        if (error) setPwNotice({ tone: 'error', text: friendlyAuthError(error) });
+      } else {
+        const { data, error } = await supabase.auth.signUp({ email: address, password, options: { emailRedirectTo: loginReturnUrl(window.location.origin) } });
+        if (error) { setPwNotice({ tone: 'error', text: friendlyAuthError(error) }); return; }
+        // An address that is already registered comes back with no identities instead of an error.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          setPwNotice({ tone: 'error', text: AUTH_MESSAGES.accountExists });
+          return;
+        }
+        if (!data.session) setPwNotice({ tone: 'success', text: 'Account created. Open the confirmation email we just sent, then come back and sign in.' });
+      }
+    } catch (err) {
+      setPwNotice({ tone: 'error', text: friendlyAuthError(err) });
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
   return (
     <AuthShell>
       <div className="text-center sm:text-left">
@@ -190,6 +229,43 @@ function Login() {
         )}
 
         {notice && <div className="mt-4"><AuthNotice tone={notice.tone}>{notice.text}</AuthNotice></div>}
+
+        <div className="my-6 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wide text-[#235347]/70" aria-hidden="true">
+          <span className="h-px flex-1 bg-[#163832]/15" />
+          or use email &amp; password
+          <span className="h-px flex-1 bg-[#163832]/15" />
+        </div>
+
+        <form onSubmit={(e) => void submitPassword(e)} noValidate className="grid gap-4">
+          <AuthField
+            id="login-email" label="Email (Gmail)" type="email" inputMode="email" autoComplete="email"
+            placeholder="you@gmail.com" value={email} onChange={setEmail} disabled={pwBusy}
+          />
+          <PasswordField
+            id="login-password" label={pwMode === 'signup' ? 'Create a password' : 'Password'}
+            autoComplete={pwMode === 'signup' ? 'new-password' : 'current-password'}
+            placeholder={pwMode === 'signup' ? 'At least 8 characters' : 'Your password'}
+            value={password} onChange={setPassword} disabled={pwBusy}
+          />
+          {pwNotice && <AuthNotice tone={pwNotice.tone}>{pwNotice.text}</AuthNotice>}
+          <button type="submit" disabled={pwBusy} aria-busy={pwBusy} className="auth-primary">
+            {pwBusy ? <Spinner className="h-4 w-4" /> : null}
+            {pwMode === 'signup' ? 'Create account' : 'Sign in'}
+          </button>
+          <p className="text-center text-[13px] text-[#235347]">
+            {pwMode === 'signin' ? 'New to STORVA?' : 'Already have an account?'}{' '}
+            <button
+              type="button"
+              onClick={() => { setPwMode(pwMode === 'signin' ? 'signup' : 'signin'); setPwNotice(null); }}
+              className="font-semibold text-[#163832] underline-offset-2 hover:underline"
+            >
+              {pwMode === 'signin' ? 'Create an account' : 'Sign in'}
+            </button>
+          </p>
+          <p className="text-center text-[12px] leading-relaxed text-[#235347]/80">
+            This is a STORVA password for your email address. It is not your Google password, which STORVA never sees.
+          </p>
+        </form>
       </div>
 
       <ul className="mt-8 grid grid-cols-2 gap-2.5" aria-label="Why sign in with Google">
