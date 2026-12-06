@@ -298,7 +298,7 @@ export function DashboardOverview() {
   return (
     <div className="sv-overview">
       {profile && typeof profile === "object" && "store_name" in profile && productCount !== undefined && (
-        <StoreOverviewCard profile={profile} productCount={productCount} />
+        <StoreOverviewCard profile={profile} productCount={productCount} setupPercent={setupReady ? setupDone : null} />
       )}
       <div className="sv-main">
         <section className="sv-hero">
@@ -534,16 +534,22 @@ export function DashboardOverview() {
 
         <div className="sv-bottom">
           <section className="sv-card">
-            <CardHead icon={ArrowUpRight} title="Store Setup Progress" />
+            <CardHead icon={ArrowUpRight} title="Store Setup Progress">
+              {setupReady && setupDone < 100 && (
+                <Link to="/onboarding" className="sv-more">
+                  Continue setup <ArrowUpRight />
+                </Link>
+              )}
+            </CardHead>
             {setupReady ? (
               <div className="sv-setup">
                 <div className="sv-ring" style={{ background: `conic-gradient(var(--sv-green) ${setupDone}%, var(--sv-line) 0)` }}>
                   <span>{setupDone}%</span>
                 </div>
                 <ul>
-                  {setup.map((s) => (
+                  {setup.map((s, i) => (
                     <li key={s.label} className={s.done ? "done" : ""}>
-                      <Link to={s.to}>{s.label}</Link>
+                      <Link to={s.to}><i className="sv-step-no">{s.done ? "✓" : i + 1}</i>{s.label}</Link>
                       <small>{s.done ? "Done" : "To do"}</small>
                     </li>
                   ))}
