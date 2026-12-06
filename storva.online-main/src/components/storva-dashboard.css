@@ -1108,3 +1108,63 @@
     animation: none;
   }
 }
+
+/* ---- Premium setup steps (numbered, glass rows) ---- */
+.sv-setup li::before {
+  content: none;
+}
+.sv-setup li {
+  align-items: center;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(142, 182, 155, 0.16);
+  border-radius: 12px;
+  background: rgba(5, 31, 32, 0.45);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.sv-setup li:hover {
+  border-color: rgba(142, 182, 155, 0.4);
+  background: rgba(35, 83, 71, 0.4);
+  transform: translateY(-1px);
+}
+.sv-setup li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.sv-setup .sv-step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(142, 182, 155, 0.4);
+  color: #8eb69b;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.sv-setup li.done .sv-step-no {
+  background: linear-gradient(135deg, #2f7a5f, #235347);
+  border-color: rgba(110, 231, 183, 0.55);
+  color: #ffffff;
+}
+@media (max-width: 640px) {
+  .sv-setup {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sv-setup .sv-ring {
+    align-self: center;
+  }
+}
+
+/* ---- Solid header and bottom nav: page text must never show through them (in-app browsers ignore backdrop blur) ---- */
+.sv-top {
+  background: rgba(5, 31, 32, 0.97);
+}
+@media (max-width: 1023px) {
+  .sv-tabs {
+    background: linear-gradient(155deg, #0b2b26 0%, #051f20 100%);
+  }
+}
