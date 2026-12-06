@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Loader2, Check, AlertCircle, ExternalLink, Wand2, Globe, Copy } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Check, AlertCircle, ExternalLink, Wand2, Globe, Copy, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { checkStoreSlugAvailability, generateAvailableStoreSlug } from "@/lib/onboarding.functions";
-import { isValidStoreSlug, resolveStorefrontUrls } from "@/lib/domain-rules";
+import { getStorefrontBaseDomain, isPlaceholderSlug, isValidStoreSlug, sanitizeSlugInput, storefrontHost } from "@/lib/domain-rules";
 
 type P = {
   store_name: string; store_slug: string; country_name: string; country_code: string;
@@ -50,6 +51,9 @@ export function StoreProfileSettings() {
   const [suggesting, setSuggesting] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [savingDomain, setSavingDomain] = useState(false);
+  const [domainMsg, setDomainMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const queryClient = useQueryClient();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -62,13 +66,13 @@ export function StoreProfileSettings() {
       setOrigContactEmail(emailMeta);
       const { data } = await supabase.from("profiles").select(COLS).eq("id", user.id).single();
       const p = Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, v ?? (k === "tax_inclusive" ? false : k === "default_tax_rate" ? 0 : "")])) as unknown as P;
-      setOrig(p); setF(p);
+      setOrig(p); setF(isPlaceholderSlug(p.store_slug) ? { ...p, store_slug: "" } : p);
     })();
   }, []);
 
   useEffect(() => {
     if (!f || !orig) return;
-    if (f.store_slug === orig.store_slug) {
+    if (f.store_slug === orig.store_slug || !f.store_slug) {
       setSlugReason("");
       return setSlugState("idle");
     }
@@ -95,12 +99,12 @@ export function StoreProfileSettings() {
   if (!f || !orig) return <div className="flex justify-center p-8"><Loader2 className="animate-spin text-[#8EB69B]" /></div>;
 
   const set = <K extends keyof P>(k: K, v: P[K]) => { setF({ ...f, [k]: v }); setErr({ ...err, [k]: "" }); setMsg(null); };
-  const storeUrls = resolveStorefrontUrls({
-    slug: f.store_slug || orig.store_slug,
-    origin: typeof window !== "undefined" ? window.location.origin : "",
-  });
-
-  const previewSubdomain = `https://${f.store_slug || "yourstorename"}.storva.in`;
+  const baseDomain = getStorefrontBaseDomain();
+  const previewHost = storefrontHost(f.store_slug || "yourstorename", baseDomain);
+  const previewSubdomain = `https://${previewHost}`;
+  const hasRealDomain = !!orig.store_slug && !isPlaceholderSlug(orig.store_slug);
+  const liveHost = hasRealDomain ? storefrontHost(orig.store_slug, baseDomain) : "";
+  const slugChanged = f.store_slug !== orig.store_slug;
 
   const checkNow = async () => {
     const valid = isValidStoreSlug(f.store_slug);
@@ -132,10 +136,49 @@ export function StoreProfileSettings() {
     }
   };
 
+  const saveDomain = async () => {
+    const valid = isValidStoreSlug(f.store_slug);
+    if (!valid.ok) {
+      setSlugState("taken");
+      setSlugReason(valid.reason);
+      return;
+    }
+    setSavingDomain(true);
+    setDomainMsg(null);
+    try {
+      // Always re-check on the server right before saving, so a stale "available" badge can never cause a duplicate.
+      const r = (await checkStoreSlugAvailability({ data: { slug: f.store_slug } })) as { available?: boolean; reason?: string };
+      if (!r?.available) {
+        setSlugState("taken");
+        setSlugReason(r?.reason ?? "Already taken");
+        setDomainMsg({ ok: false, text: "That address is already taken. Try another name." });
+        return;
+      }
+      const { error } = await supabase.from("profiles").update({ store_slug: f.store_slug } as never).eq("id", uid);
+      if (error) {
+        const dup = error.code === "23505";
+        if (dup) { setSlugState("taken"); setSlugReason("Already taken by another store."); }
+        setDomainMsg({ ok: false, text: dup ? "That address was just taken. Try another name." : "Couldn't save your domain. Please try again." });
+        return;
+      }
+      setOrig({ ...orig, store_slug: f.store_slug });
+      setSlugState("idle");
+      setSlugReason("");
+      setDomainMsg({ ok: true, text: `Saved. Your store is now live at ${storefrontHost(f.store_slug, baseDomain)}.` });
+      void queryClient.invalidateQueries({ queryKey: ["store-profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["store-settings"] });
+    } catch {
+      setDomainMsg({ ok: false, text: "Couldn't verify availability right now. Please try again." });
+    } finally {
+      setSavingDomain(false);
+    }
+  };
+
   const save = async () => {
     const e: Record<string, string> = {};
     if (f.store_name.trim().length < 2) e["store_name"] = "Enter your store name.";
-    const validSlug = isValidStoreSlug(f.store_slug);
+    const slugToSave = f.store_slug.trim() || orig.store_slug;
+    const validSlug = isValidStoreSlug(slugToSave);
     if (!validSlug.ok) e["store_slug"] = validSlug.reason;
     else if (slugState === "taken") e["store_slug"] = slugReason || "This store address is already taken.";
     if (contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim())) e["contact_email"] = "Enter a valid contact email.";
@@ -150,7 +193,7 @@ export function StoreProfileSettings() {
     }
     const { error } = await supabase.from("profiles").update({
       store_name: f.store_name.trim(),
-      store_slug: f.store_slug,
+      store_slug: f.store_slug.trim() || orig.store_slug,
       country_name: f.country_name,
       country_code: f.country_code,
       currency: f.currency,
@@ -178,7 +221,7 @@ export function StoreProfileSettings() {
     setMsg({ ok: true, text: "Store profile & domain settings saved." });
   };
 
-  const dirty = JSON.stringify(f) !== JSON.stringify(orig) || contactEmail.trim() !== origContactEmail.trim();
+  const dirty = JSON.stringify({ ...f, store_slug: f.store_slug || orig.store_slug }) !== JSON.stringify(orig) || contactEmail.trim() !== origContactEmail.trim();
 
   return (
     <section className="mb-6 space-y-6 rounded-2xl border border-[#8EB69B]/22 bg-[linear-gradient(145deg,rgba(22,56,50,0.58)_0%,rgba(11,43,38,0.8)_100%)] p-6 shadow-[inset_0_1px_0_rgba(218,241,222,0.08),0_16px_36px_-22px_rgba(0,0,0,0.7)] backdrop-blur-xl">
@@ -196,62 +239,96 @@ export function StoreProfileSettings() {
         <F label="Store / business name" error={err["store_name"]}>
           <input className={cls(err["store_name"])} value={f.store_name} onChange={(e) => set("store_name", e.target.value)} />
         </F>
-        <F label="Desired store URL / subdomain" error={err["store_slug"]}>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-[#8EB69B]/26 bg-[#051F20]/65 focus-within:border-[#8EB69B]">
-              <input className="w-full min-w-0 bg-transparent px-3.5 py-2.5 text-sm text-white outline-none" value={f.store_slug} placeholder="yourstorename"
-                onChange={(e) => set("store_slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 30))} />
-              <span className="whitespace-nowrap border-l border-[#8EB69B]/20 bg-[#163832]/70 px-3 py-2.5 text-sm text-[#DAF1DE]">
-                .{storeUrls.configuredDomain ?? "storva.in"}
-              </span>
+        <div className="sm:col-span-2">
+          <div className="overflow-hidden rounded-2xl border border-[#8EB69B]/28 bg-[radial-gradient(120%_140%_at_0%_0%,rgba(35,83,71,0.55)_0%,rgba(5,31,32,0.85)_62%)] p-4 shadow-[inset_0_1px_0_rgba(218,241,222,0.1),0_18px_40px_-24px_rgba(0,0,0,0.8)] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#8EB69B]/30 bg-[#235347]/70 text-[#DAF1DE]"><Globe size={15} /></span>
+                <div>
+                  <span className="block text-sm font-semibold text-white">Desired store URL / subdomain</span>
+                  <span className="block text-xs text-[#8EB69B]">Type your store name. We add .{baseDomain} for you.</span>
+                </div>
+              </div>
+              {slugState === "checking" && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8EB69B]/30 bg-[#163832]/80 px-3 py-1 text-xs font-medium text-[#8EB69B]"><Loader2 size={12} className="animate-spin" />Checking…</span>}
+              {slugState === "ok" && <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/40 bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200"><Check size={12} />Available</span>}
+              {slugState === "taken" && <span className="inline-flex items-center gap-1.5 rounded-full border border-red-300/40 bg-red-400/10 px-3 py-1 text-xs font-semibold text-red-200"><AlertCircle size={12} />Unavailable</span>}
+              {slugState === "idle" && !slugChanged && hasRealDomain && <span className="inline-flex items-center gap-1.5 rounded-full border border-[#8EB69B]/30 bg-[#163832]/80 px-3 py-1 text-xs font-medium text-[#DAF1DE]"><Check size={12} />Your current domain</span>}
             </div>
-            <button type="button" disabled={slugState === "checking"} onClick={() => void checkNow()} className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#8EB69B]/35 bg-[#235347]/80 px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#235347] disabled:opacity-50">
-              {slugState === "checking" ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-              Check
-            </button>
-            <button type="button" disabled={suggesting} onClick={() => void suggestSlug()} className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#8EB69B]/30 bg-[#163832]/65 px-3 py-2.5 text-xs font-medium text-[#DAF1DE] hover:bg-[#235347] hover:text-white disabled:opacity-50" title="Suggest available store address from store name">
-              {suggesting ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}
-              Suggest
-            </button>
-          </div>
-          <span className="mt-1 block min-h-4 text-xs">
-            {slugState === "checking" && <span className="text-[#8EB69B]">Checking availability…</span>}
-            {slugState === "ok" && <span className="flex items-center gap-1 text-[#DAF1DE]"><Check size={12} />{previewSubdomain} is available</span>}
-            {slugState === "taken" && <span className="text-red-300">{slugReason || "Already taken"}</span>}
-          </span>
-          {(f.store_slug || orig.store_slug) && (
-            <div className="mt-1.5 rounded-xl border border-[#8EB69B]/24 bg-[#051F20]/65 px-3.5 py-2.5 text-xs text-[#8EB69B]">
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className={`flex min-w-0 flex-1 basis-56 items-center overflow-hidden rounded-xl border bg-[#051F20]/75 transition focus-within:ring-2 focus-within:ring-[#8EB69B]/35 ${err["store_slug"] || slugState === "taken" ? "border-red-400/70" : slugState === "ok" ? "border-emerald-300/60" : "border-[#8EB69B]/28 focus-within:border-[#8EB69B]"}`}>
+                <input
+                  aria-label="Store subdomain"
+                  className="w-full min-w-0 bg-transparent px-3.5 py-3 text-sm text-white outline-none placeholder:text-[#8EB69B]/50"
+                  value={f.store_slug}
+                  placeholder="yourstorename"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  onChange={(e) => { set("store_slug", sanitizeSlugInput(e.target.value)); setDomainMsg(null); }}
+                />
+                <span className="whitespace-nowrap border-l border-[#8EB69B]/20 bg-[#163832]/75 px-3 py-3 text-sm font-medium text-[#DAF1DE]">.{baseDomain}</span>
+              </div>
+              <button type="button" disabled={slugState === "checking"} onClick={() => void checkNow()} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#8EB69B]/35 bg-[#235347]/80 px-3.5 py-3 text-xs font-semibold text-white transition hover:bg-[#235347] active:scale-[0.98] disabled:opacity-50">
+                {slugState === "checking" ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+                Check
+              </button>
+              <button type="button" disabled={suggesting} onClick={() => void suggestSlug()} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#8EB69B]/30 bg-[#163832]/65 px-3.5 py-3 text-xs font-medium text-[#DAF1DE] transition hover:bg-[#235347] hover:text-white active:scale-[0.98] disabled:opacity-50" title="Suggest an available address from your store name">
+                {suggesting ? <Loader2 size={13} className="animate-spin" /> : <Wand2 size={13} />}
+                Suggest
+              </button>
+            </div>
+
+            <p className="mt-2 min-h-4 text-xs">
+              {err["store_slug"] && <span className="flex items-center gap-1 text-red-300"><AlertCircle size={12} />{err["store_slug"]}</span>}
+              {!err["store_slug"] && slugState === "taken" && <span className="flex items-center gap-1 text-red-300"><AlertCircle size={12} />{slugReason || "Already taken"}</span>}
+              {!err["store_slug"] && slugState === "ok" && <span className="flex items-center gap-1 text-emerald-200"><Check size={12} />{previewHost} is available</span>}
+              {!err["store_slug"] && slugState === "idle" && !f.store_slug && <span className="text-[#8EB69B]">Use only lowercase letters, numbers and hyphens (3–30 characters).</span>}
+            </p>
+
+            <div className="mt-2 rounded-xl border border-[#8EB69B]/24 bg-[#051F20]/70 px-3.5 py-3 text-xs text-[#8EB69B]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium text-[#DAF1DE]">
-                  {f.store_slug !== orig.store_slug ? "URL preview (save to publish)" : "Live storefront URL preview"}
-                </span>
+                <span className="font-medium text-[#DAF1DE]">{slugChanged ? "URL preview (save to publish)" : "Live storefront URL preview"}</span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => {
-                      void navigator.clipboard?.writeText(storeUrls.primaryUrl);
+                      void navigator.clipboard?.writeText(`https://${slugChanged ? previewHost : liveHost || previewHost}`);
                       setCopiedUrl(true);
                       window.setTimeout(() => setCopiedUrl(false), 1800);
                     }}
-                    className="inline-flex items-center gap-1 font-medium text-[#8EB69B] hover:text-white"
+                    className="inline-flex items-center gap-1 font-medium text-[#8EB69B] transition hover:text-white"
                   >
                     <Copy size={11} />
                     {copiedUrl ? "Copied" : "Copy link"}
                   </button>
-                  {orig.store_slug && (
-                    <a href={storeUrls.primaryUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-[#DAF1DE] hover:text-white hover:underline">
+                  {liveHost && (
+                    <a href={`https://${liveHost}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-[#DAF1DE] transition hover:text-white hover:underline">
                       Open store <ExternalLink size={11} />
                     </a>
                   )}
                 </div>
               </div>
-              <p className="mt-1 truncate font-mono text-[11px] text-white">{previewSubdomain}</p>
-              {storeUrls.primaryUrl !== previewSubdomain && (
-                <p className="mt-0.5 truncate font-mono text-[11px] text-[#8EB69B]">Direct preview: {storeUrls.primaryUrl}</p>
+              <p className="mt-1.5 truncate font-mono text-sm text-white">{previewHost}</p>
+              {slugChanged && hasRealDomain && (
+                <p className="mt-1.5 text-[11px] text-[#8EB69B]">Heads up: links you already shared with <span className="font-mono text-[#DAF1DE]">{liveHost}</span> will stop working after you save.</p>
               )}
             </div>
-          )}
-        </F>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span className={`text-xs ${domainMsg?.ok ? "text-emerald-200" : "text-red-300"}`}>{domainMsg?.text}</span>
+              <button
+                type="button"
+                onClick={() => void saveDomain()}
+                disabled={savingDomain || !slugChanged || slugState === "checking" || slugState === "taken" || !f.store_slug}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-300/40 bg-gradient-to-r from-[#2f7a5f] to-[#235347] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(52,211,153,0.55)] transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {savingDomain ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
+                Save domain
+              </button>
+            </div>
+          </div>
+        </div>
         <F label="Category">
           <select className={cls()} value={f.category} onChange={(e) => set("category", e.target.value)}>
             <option value="">Select category</option>
