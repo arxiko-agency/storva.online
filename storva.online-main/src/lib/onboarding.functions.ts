@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireVerifiedUser } from "@/integrations/supabase/verified-user-middleware";
-import { isValidStoreSlug, slugifyStoreName, STORE_SLUG_RE } from "./domain-rules";
+import { isValidStoreSlug, slugifyStoreName, storefrontHost, STORE_SLUG_RE } from "./domain-rules";
 
 const SLUG_RE = STORE_SLUG_RE;
 
@@ -187,7 +187,7 @@ export const completeOnboarding = createServerFn({ method: "POST" })
       ownerId: context.userId,
       kind: "store_activity",
       title: `Store "${p.store_name}" is ready`,
-      body: `Your store setup is complete (${p.store_slug}.storva.in). You can now add products and start accepting orders.`,
+      body: `Your store setup is complete (${storefrontHost(p.store_slug ?? "")}). You can now add products and start accepting orders.`,
       link: "/dashboard",
       sendEmail: true,
     });
