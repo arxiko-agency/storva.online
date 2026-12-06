@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { storefrontHost } from "@/lib/domain-rules";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -400,7 +401,7 @@ export function AdminWorkspace() {
                   <tr key={s.ownerId} className="hover:bg-white/[0.02]">
                     <td className="px-4 py-3">
                       <p className="font-semibold text-white">{s.storeName}</p>
-                      <p className="text-[11px] text-[#8EB69B]">{s.storeSlug ? `${s.storeSlug}.storva.in` : "No slug yet"} · {s.category}</p>
+                      <p className="text-[11px] text-[#8EB69B]">{s.storeSlug ? storefrontHost(s.storeSlug) : "No slug yet"} · {s.category}</p>
                     </td>
                     <td className="px-4 py-3 text-[#DAF1DE]">
                       <p>{s.ownerEmail || "—"}</p>
