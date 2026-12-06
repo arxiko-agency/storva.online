@@ -535,14 +535,14 @@ function OnboardingPage() {
               <div><h1 className="text-2xl font-semibold text-white">Review your details</h1>
                 <p className="mt-1 text-sm text-[#8EB69B]">Everything look right? You can change it anytime later.</p></div>
               {rows.map((r) => (
-                <div key={r.s} className="rounded-2xl border border-[#8EB69B]/20 bg-[#051F20]/45 p-4">
+                <div key={r.s} className="min-w-0 overflow-hidden rounded-2xl border border-[#8EB69B]/20 bg-[#051F20]/45 p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-white">{r.title}</h2>
                     <button onClick={() => edit(r.s)} className="flex items-center gap-1 text-xs font-medium text-[#DAF1DE] hover:underline"><Pencil size={12} />Edit</button>
                   </div>
                   <dl className="space-y-1.5 text-sm">
                     {r.items.map(([k, v]) => (
-                      <div key={k} className="flex gap-3"><dt className="w-36 shrink-0 text-[#8EB69B]">{k}</dt><dd className="break-words text-white">{v}</dd></div>
+                      <div key={k} className="flex min-w-0 gap-3"><dt className="w-28 shrink-0 text-[#8EB69B] sm:w-36">{k}</dt><dd className="min-w-0 flex-1 break-all text-white">{v}</dd></div>
                     ))}
                   </dl>
                 </div>
