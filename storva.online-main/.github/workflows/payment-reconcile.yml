@@ -1,0 +1,21 @@
+name: Payment Reconciliation Schedule
+
+on:
+  schedule:
+    # Runs every 10 minutes without requiring a paid Vercel Pro plan
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  reconcile-payments:
+    if: ${{ vars.STORVA_APP_URL != '' && secrets.CRON_SECRET != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger payment reconciliation
+        env:
+          STORVA_APP_URL: ${{ vars.STORVA_APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "${STORVA_APP_URL%/}/api/public/hooks/reconcile-payments" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json"
