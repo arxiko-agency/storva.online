@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795363151280,
+      "tag": "0000_restore_plans_and_signup_hook",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795364016047,
+      "tag": "0001_plans_public_flag_and_column_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795431800000,
+      "tag": "0002_four_plans_complete",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795436000000,
+      "tag": "0003_complete_schema_and_rpc",
+      "breakpoints": true
+    }
+  ]
+}

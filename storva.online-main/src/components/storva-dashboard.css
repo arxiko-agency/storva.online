@@ -1,0 +1,621 @@
+/* ==========================================================================
+ * STORVA Merchant Dashboard — White Shopify-Admin Design System
+ * Clean white (#FFFFFF) surfaces, subtle #F6F6F7 app canvas, #E3E3E3 1px borders,
+ * near-black (#1A1A1A) primary actions, muted grey (#616161) secondary text.
+ * Scoped to `html.sv-merchant` and `.sv` so public/landing/storefront pages stay untouched.
+ * ========================================================================== */
+
+html.sv-merchant {
+  /* Core Design Tokens */
+  --sv-bg: #ffffff;
+  --sv-canvas: #f6f6f7;
+  --sv-surface: #ffffff;
+  --sv-surface-subtle: #f6f6f7;
+  --sv-surface-hover: #f1f1f1;
+  --sv-border: #e3e3e3;
+  --sv-border-strong: #c9cccf;
+
+  --sv-text: #1a1a1a;
+  --sv-text-secondary: #616161;
+  --sv-text-muted: #616161;
+
+  --sv-primary: #1a1a1a;
+  --sv-primary-hover: #303030;
+  --sv-on-primary: #ffffff;
+
+  /* Semantic status pill tokens (used for order status pills & errors) */
+  --sv-status-success-bg: #e3f5ec;
+  --sv-status-success-fg: #0d6832;
+  --sv-status-warn-bg: #fef3c7;
+  --sv-status-warn-fg: #92400e;
+  --sv-status-danger-bg: #fee2e2;
+  --sv-status-danger-fg: #991b1b;
+  --sv-status-neutral-bg: #f1f1f1;
+  --sv-status-neutral-fg: #1a1a1a;
+
+  /* Typography, Unified Radii & Elevation */
+  --sv-font-ui: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sv-radius-sm: 10px;
+  --sv-radius-md: 10px;
+  --sv-radius-lg: 10px;
+  --sv-radius-xl: 10px;
+  --sv-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sv-shadow-popover: 0 6px 20px -4px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  /* Spacing & Layout Scale (16px side gutters, 12-16px card gaps) */
+  --sv-space-1: 4px;
+  --sv-space-2: 8px;
+  --sv-space-3: 12px;
+  --sv-space-4: 16px;
+  --sv-space-6: 24px;
+  --sv-space-8: 32px;
+  --sv-sidebar-w: 240px;
+  --sv-header-h: 56px;
+  --sv-max-w: 1200px;
+
+  /* Override shared shadcn CSS variables inside the merchant dashboard & portals */
+  --background: var(--sv-bg);
+  --foreground: var(--sv-text);
+  --card: var(--sv-surface);
+  --primary: var(--sv-primary);
+  --primary-foreground: var(--sv-on-primary);
+  --secondary: var(--sv-surface-subtle);
+  --secondary-foreground: var(--sv-text);
+  --muted: var(--sv-surface-subtle);
+  --muted-foreground: var(--sv-text-secondary);
+  --accent: var(--sv-surface-hover);
+  --destructive: #d72c0d;
+  --border: var(--sv-border);
+  --input: var(--sv-border);
+  --ring: var(--sv-primary);
+  --ink: var(--sv-text);
+  --radius: 10px;
+  --shadow: var(--sv-shadow-card);
+  --font-sans: var(--sv-font-ui);
+  --font-display: var(--sv-font-ui);
+  --chart-1: #1a1a1a;
+  --chart-2: #616161;
+  --chart-3: #9e9e9e;
+  --chart-4: #e3e3e3;
+  --chart-5: #303030;
+  --sidebar: var(--sv-surface);
+  --sidebar-foreground: var(--sv-text);
+  --sidebar-primary: var(--sv-primary);
+  --sidebar-primary-foreground: var(--sv-on-primary);
+  --sidebar-accent: var(--sv-surface-hover);
+  --sidebar-accent-foreground: var(--sv-text);
+  --sidebar-border: var(--sv-border);
+  --sidebar-ring: var(--sv-primary);
+
+  font-family: var(--sv-font-ui);
+  background: var(--sv-canvas);
+  color: var(--sv-text);
+  overflow-x: clip;
+}
+
+html.sv-merchant body {
+  font-family: var(--sv-font-ui);
+  background: var(--sv-canvas);
+  color: var(--sv-text);
+  overflow-x: clip;
+}
+
+/* Focus & unified component radius inside merchant dashboard */
+html.sv-merchant button:focus-visible,
+html.sv-merchant a:focus-visible,
+html.sv-merchant input:focus-visible,
+html.sv-merchant textarea:focus-visible,
+html.sv-merchant select:focus-visible {
+  outline: 2px solid var(--sv-primary);
+  outline-offset: 2px;
+}
+
+html.sv-merchant [data-slot="button"],
+html.sv-merchant [data-slot="input"] {
+  border-radius: var(--sv-radius-md);
+}
+
+html.sv-merchant [data-slot="button"].bg-primary:hover,
+.sv [data-slot="button"].bg-primary:hover {
+  background-color: var(--sv-primary-hover);
+  box-shadow: var(--sv-shadow-card);
+}
+
+.sv {
+  min-height: 100vh;
+  background: var(--sv-canvas);
+  color: var(--sv-text);
+  font-family: var(--sv-font-ui);
+  overflow-x: clip;
+}
+
+/* Top Bar */
+.sv-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--sv-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sv-space-3);
+  padding: 0 var(--sv-space-4);
+  background: var(--sv-surface);
+  border-bottom: 1px solid var(--sv-border);
+}
+
+@media (min-width: 1024px) {
+  .sv-top {
+    padding: 0 var(--sv-space-6);
+  }
+}
+
+.sv-top-left {
+  display: flex;
+  align-items: center;
+  gap: var(--sv-space-3);
+  min-width: 0;
+  flex: 1;
+}
+
+.sv-top-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sv-space-2);
+  flex-shrink: 0;
+}
+
+.sv-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--sv-radius-md);
+  color: var(--sv-text);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sv-icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sv-icon-btn:hover {
+  background: var(--sv-surface-hover);
+}
+
+@media (min-width: 1024px) {
+  .sv-icon-btn-sm {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* Single round profile avatar trigger on the left of the top bar */
+.sv-avatar-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+
+.sv-avatar-trigger:hover .sv-avatar {
+  border-color: var(--sv-text);
+}
+
+.sv-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sv-primary);
+  color: var(--sv-on-primary);
+  border: 1px solid var(--sv-border);
+  font-weight: 600;
+  font-size: 13px;
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+/* Main Shell Body */
+.sv-shell-body {
+  display: flex;
+  min-height: calc(100vh - var(--sv-header-h));
+}
+
+.sv-sidebar {
+  display: none;
+  flex-direction: column;
+  width: var(--sv-sidebar-w);
+  flex-shrink: 0;
+  position: sticky;
+  top: var(--sv-header-h);
+  height: calc(100vh - var(--sv-header-h));
+  overflow-y: auto;
+  padding: var(--sv-space-4) var(--sv-space-3);
+  background: var(--sv-surface);
+  border-right: 1px solid var(--sv-border);
+}
+
+@media (min-width: 1024px) {
+  .sv-sidebar {
+    display: flex;
+  }
+}
+
+.sv-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--sv-radius-md);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sv-text-secondary);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+@media (min-width: 1024px) {
+  .sv-sidebar-link {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+}
+
+.sv-sidebar-link:hover {
+  background: var(--sv-surface-subtle);
+  color: var(--sv-text);
+}
+
+.sv-sidebar-link.on {
+  background: var(--sv-surface-hover);
+  color: var(--sv-text);
+  font-weight: 600;
+}
+
+.sv-sidebar-link svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--sv-text-secondary);
+}
+
+.sv-sidebar-link.on svg {
+  color: var(--sv-text);
+}
+
+.sv-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sv-canvas);
+}
+
+.sv .sv-content {
+  width: 100%;
+  max-width: var(--sv-max-w);
+  padding: var(--sv-space-4) var(--sv-space-4) calc(96px + env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .sv .sv-content {
+    padding: var(--sv-space-6) var(--sv-space-4) calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sv .sv-content {
+    padding: var(--sv-space-6) var(--sv-space-6) var(--sv-space-8);
+  }
+}
+
+/* Fixed Floating Bottom Nav Bar (< 1024px) */
+.sv-tabs {
+  position: fixed;
+  left: var(--sv-space-4);
+  right: var(--sv-space-4);
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  margin-inline: auto;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: 20px;
+  box-shadow: var(--sv-shadow-popover);
+}
+
+@media (min-width: 1024px) {
+  .sv-tabs {
+    display: none;
+  }
+}
+
+.sv-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  color: var(--sv-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sv-tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 390px) {
+  .sv-tab {
+    font-size: 10px;
+  }
+}
+
+.sv-tab svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.sv-tab:hover:not(.on) {
+  background: var(--sv-surface-subtle);
+  color: var(--sv-text);
+}
+
+.sv-tab.on {
+  background: var(--sv-surface-hover);
+  color: var(--sv-text);
+  font-weight: 600;
+}
+
+/* Keep floating AI assistant button well above the bottom bar */
+.sv-ai-fab {
+  position: fixed;
+  right: var(--sv-space-4);
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  z-index: 41;
+  background: var(--sv-primary);
+  color: var(--sv-on-primary);
+  border: 1px solid var(--sv-border);
+  box-shadow: var(--sv-shadow-popover);
+}
+
+@media (min-width: 1024px) {
+  .sv-ai-fab {
+    right: var(--sv-space-6);
+    bottom: var(--sv-space-6);
+  }
+}
+
+/* White Shopify-style Cards & Panels */
+.sv-card,
+.sv-panel,
+.sv-stat {
+  min-width: 0;
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: var(--sv-radius-lg);
+  padding: var(--sv-space-4);
+  color: var(--sv-text);
+  box-shadow: var(--sv-shadow-card);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sv-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sv-space-3);
+  margin-bottom: var(--sv-space-4);
+}
+
+.sv-card-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sv-text);
+}
+
+.sv-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sv-text-secondary);
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.sv-more:hover {
+  color: var(--sv-text);
+  text-decoration: underline;
+}
+
+.sv-more svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Underlined Shopify Filter Tabs */
+.sv-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sv-space-1);
+  border-bottom: 1px solid var(--sv-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sv-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.sv-tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sv-text-secondary);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+@media (min-width: 768px) {
+  .sv-tab-btn {
+    min-height: 38px;
+  }
+}
+
+.sv-tab-btn:hover {
+  color: var(--sv-text);
+}
+
+.sv-tab-btn[aria-selected="true"],
+.sv-tab-btn.on {
+  color: var(--sv-text);
+  font-weight: 600;
+  border-bottom-color: var(--sv-primary);
+}
+
+/* Semantic Status Pills */
+.sv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.sv-pill-success {
+  background: var(--sv-status-success-bg);
+  color: var(--sv-status-success-fg);
+}
+
+.sv-pill-warn {
+  background: var(--sv-status-warn-bg);
+  color: var(--sv-status-warn-fg);
+}
+
+.sv-pill-danger {
+  background: var(--sv-status-danger-bg);
+  color: var(--sv-status-danger-fg);
+}
+
+.sv-pill-neutral {
+  background: var(--sv-status-neutral-bg);
+  color: var(--sv-status-neutral-fg);
+}
+
+/* Loading Skeletons */
+@keyframes svShimmer {
+  0% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+.sv-skel {
+  border-radius: var(--sv-radius-sm);
+  background: #eceef0;
+  animation: svShimmer 1.4s ease-in-out infinite;
+}
+
+/* Clean Empty States */
+.sv-empty-box {
+  border-radius: var(--sv-radius-lg);
+  border: 1px dashed var(--sv-border-strong);
+  background: var(--sv-surface);
+  padding: var(--sv-space-8) var(--sv-space-4);
+  text-align: center;
+  color: var(--sv-text);
+}
+
+.sv-empty-icon {
+  margin: 0 auto 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sv-radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--sv-surface-subtle);
+  border: 1px solid var(--sv-border);
+  color: var(--sv-text-secondary);
+}
+
+.sv-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--sv-radius-md);
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.sv-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--sv-text-secondary);
+  border-top: 1px solid var(--sv-border);
+  margin-top: var(--sv-space-8);
+  padding-top: var(--sv-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-skel {
+    animation: none;
+  }
+}

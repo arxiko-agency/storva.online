@@ -1,0 +1,19 @@
+[
+  {
+    "_id": "651a1b1c1d1e1f0001000004",
+    "store": "651a1b1c1d1e1f0001000002",
+    "name": "Ananya Sharma",
+    "phone": "9876543210",
+    "email": "ananya@example.com",
+    "orderCount": 1,
+    "totalSpentPaise": 102000,
+    "addresses": [
+      {
+        "line1": "Flat 4B, Palm Grove",
+        "city": "Kochi",
+        "state": "Kerala",
+        "pincode": "682001"
+      }
+    ]
+  }
+]

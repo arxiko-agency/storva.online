@@ -1,0 +1,36 @@
+[
+  {
+    "_id": "651a1b1c1d1e1f0001000005",
+    "store": "651a1b1c1d1e1f0001000002",
+    "orderNumber": 1001,
+    "status": "delivered",
+    "customer": {
+      "name": "Ananya Sharma",
+      "phone": "9876543210",
+      "email": "ananya@example.com"
+    },
+    "shipping": {
+      "line1": "Flat 4B, Palm Grove",
+      "city": "Kochi",
+      "state": "Kerala",
+      "pincode": "682001"
+    },
+    "subtotalPaise": 95000,
+    "shippingPaise": 5000,
+    "codFeePaise": 2000,
+    "taxPaise": 4750,
+    "taxInclusive": true,
+    "tax": { "cgst": 2375, "sgst": 2375, "igst": 0 },
+    "items": [
+      {
+        "product": "651a1b1c1d1e1f0001000003",
+        "title": "Cardamom 500g",
+        "qty": 1,
+        "unitPricePaise": 95000,
+        "lineTotalPaise": 95000,
+        "hsn": "090831",
+        "taxRate": 5
+      }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "_id": "651a1b1c1d1e1f0001000002",
+    "owner": "651a1b1c1d1e1f0001000001",
+    "name": "Legacy Spices Store",
+    "slug": "legacy-spices",
+    "shippingSettings": {
+      "flatRatePaise": 5000,
+      "freeAbovePaise": 100000,
+      "cod": { "enabled": true, "feePaise": 2000 }
+    },
+    "taxSettings": {
+      "enabled": true,
+      "gstin": "32AAAAA0000A1Z5",
+      "legalName": "Legacy Spices LLP",
+      "state": "Kerala",
+      "defaultRate": 12,
+      "pricesIncludeTax": true,
+      "invoicePrefix": "LSP"
+    }
+  }
+]
